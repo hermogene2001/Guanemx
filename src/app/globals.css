@@ -490,3 +490,9 @@ body{background:var(--paper);color:var(--ink)}
   .account-sidebar-menu{display:flex !important}
   .account-menu-toggle{display:none !important}
 }
+
+/* Password show/hide */
+.password-input-wrap{position:relative;display:block}
+.password-input-wrap input{width:100%;padding-right:64px}
+.password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:1px solid var(--line,#dbe2ef);background:var(--card,#fff);color:var(--ink,#172337);font:inherit;font-size:11px;font-weight:700;padding:5px 8px;border-radius:6px;cursor:pointer}
+.password-toggle:hover{filter:brightness(0.98)}

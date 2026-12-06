@@ -9,6 +9,7 @@ export default function AuthFlowForm({ mode, token = "", sent = false }: { mode:
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -41,7 +42,15 @@ export default function AuthFlowForm({ mode, token = "", sent = false }: { mode:
 
   return <form className="auth-form" onSubmit={submit}>
     {(mode === "forgot" || mode === "resend") && <label className="auth-field">Email address<input type="email" name="email" autoComplete="email" maxLength={254} required /></label>}
-    {mode === "reset" && <label className="auth-field">New password<input type="password" name="password" autoComplete="new-password" minLength={12} maxLength={72} required /><small>Use 12 to 72 characters.</small></label>}
+    {mode === "reset" && <label className="auth-field">New password
+      <div className="password-input-wrap">
+        <input type={showPassword ? "text" : "password"} name="password" autoComplete="new-password" minLength={12} maxLength={72} required />
+        <button type="button" className="password-toggle" onClick={() => setShowPassword((v) => !v)} aria-pressed={showPassword} aria-label={showPassword ? "Hide password" : "Show password"}>
+          {showPassword ? "Hide" : "Show"}
+        </button>
+      </div>
+      <small>Use 12 to 72 characters.</small>
+    </label>}
     {error && <p className="auth-error" role="alert">{error}</p>}
     {notice && <p className="finance-success" role="status">{notice} <Link href="/login">Sign in</Link></p>}
     {!notice && <button className="button auth-submit" disabled={busy}>{busy ? "Please wait…" : mode === "verify" ? "Verify email" : mode === "reset" ? "Save new password" : mode === "resend" ? "Resend verification link" : "Send reset link"}</button>}
