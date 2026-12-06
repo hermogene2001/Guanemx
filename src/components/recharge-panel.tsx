@@ -268,9 +268,9 @@ export default function RechargePanel({ userId, rate, minimumAmount }: { userId:
   return <div className="deposit-page">
     <div className="deposit-intro"><span className="deposit-intro-icon" aria-hidden="true">▣</span><div><h2>Deposit funds</h2><p>Step 1 of 4 · Choose your preferred payment method</p></div></div>
 
-    <section className="mtn-channel-card" aria-label="MTN Mobile Money deposit channel">
-      <div className="mtn-channel-head"><span className="mtn-brand-mark">MTN</span><div><h3>MTN Mobile Money</h3><p>Pay with code (PWC)</p></div><span className="mtn-channel-badge">RWANDA</span></div>
-      <button type="button" className="mtn-channel-select" onClick={() => choosePaymentMethod("ECASH", "MTN_MOMO")}><span><strong>Choose MTN Mobile Money</strong><small>Select this method to continue to the deposit amount and payment instructions.</small></span><span aria-hidden="true">›</span></button>
+    <section className="mtn-channel-card" aria-label="Mobile Money deposit channel">
+      <div className="mtn-channel-head"><span className="mtn-brand-mark">MTN</span><div><h3>Mobile Money</h3><p>Pay with code (PWC)</p></div><span className="mtn-channel-badge">RWANDA</span></div>
+      <button type="button" className="mtn-channel-select" onClick={() => choosePaymentMethod("ECASH", "MTN_MOMO")}><span><strong>Choose Mobile Money</strong><small>Select this method to continue to the deposit amount and payment instructions.</small></span><span aria-hidden="true">›</span></button>
     </section>
 
     <section className="deposit-method-card">
