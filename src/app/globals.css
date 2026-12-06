@@ -514,3 +514,38 @@ body{background:var(--paper);color:var(--ink)}
 @media(max-width:420px){
   .account-topbar-actions{grid-template-columns:1fr}
 }
+
+/* Account sidebar quick info */
+.account-sidebar-quickinfo{display:none;align-items:center;gap:8px;margin-left:auto;margin-right:8px}
+.account-quick-pill{display:grid;gap:2px;padding:6px 8px;border:1px solid var(--line,#dbe2ef);border-radius:8px;background:var(--paper,#f7f8fb);color:inherit;text-decoration:none;min-width:0}
+.account-quick-pill small{font-size:8px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted,#69758a);font-weight:700;line-height:1}
+.account-quick-pill strong{font-size:11px;color:var(--ink,#172337);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:92px}
+@media(max-width:620px){
+  .account-sidebar-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .account-sidebar-quickinfo{display:flex;order:2;flex:1 1 100%;margin:0}
+  .account-sidebar-top .brand-lockup{order:1}
+  .account-sidebar-top .account-menu-toggle{order:1;margin-left:auto}
+  .account-quick-pill{flex:1}
+  .account-quick-pill strong{max-width:none}
+}
+@media(min-width:621px){
+  .account-sidebar-quickinfo{display:none}
+}
+
+@media(max-width:620px){
+  .account-sidebar-top{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+  .account-sidebar-top .brand-lockup{order:1;flex:0 0 auto}
+  .account-sidebar-quickinfo{display:flex;order:2;flex:1 1 auto;margin:0;min-width:0;justify-content:center}
+  .account-sidebar-top .account-menu-toggle{order:3;flex:0 0 auto;margin-left:0}
+  .account-quick-pill{flex:1;min-width:0;padding:6px 6px}
+  .account-quick-pill strong{max-width:100%;font-size:10px}
+  .account-quick-pill small{font-size:7px}
+}
+@media(max-width:420px){
+  .account-sidebar-top{flex-wrap:wrap}
+  .account-sidebar-top .brand-lockup{order:1}
+  .account-sidebar-top .account-menu-toggle{order:2;margin-left:auto}
+  .account-sidebar-quickinfo{order:3;flex:1 1 100%}
+}
+
+@media(max-width:420px){.mobile-menu-toggle-label{display:none}.mobile-menu-toggle{padding:8px}}

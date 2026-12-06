@@ -46,10 +46,24 @@ function NavIcon({ name }: { name: IconName }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" {...common}>{paths[name]}</svg>;
 }
 
-export default function AccountNavigation({ user, activeHref }: { user: AccountUser; activeHref?: string }) {
+export default function AccountNavigation({ user, activeHref, walletBalance }: { user: AccountUser; activeHref?: string; walletBalance?: string }) {
   return <aside className="account-sidebar">
     <div className="account-sidebar-top">
       <BrandLogo />
+      <div className="account-sidebar-quickinfo">
+        <Link className="account-quick-pill" href="/account/profile">
+          <small>Profile</small>
+          <strong>{user.name.split(" ")[0]}</strong>
+        </Link>
+        <Link className="account-quick-pill" href="/account/wallet">
+          <small>Balance</small>
+          <strong>{walletBalance ?? "$0.00"}</strong>
+        </Link>
+        <Link className="account-quick-pill" href="/account/wallet">
+          <small>Wallet</small>
+          <strong>Open</strong>
+        </Link>
+      </div>
       <MobileMenuToggle targetId="account-sidebar-menu" label="Menu" className="mobile-menu-toggle account-menu-toggle" />
     </div>
     <div id="account-sidebar-menu" className="account-sidebar-menu" data-open="false">
