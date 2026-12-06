@@ -451,3 +451,42 @@ body{background:var(--paper);color:var(--ink)}
 
 .community-live-note{margin:8px 0 12px;color:var(--muted);font-size:10px}
 .community-live-note.live{color:var(--success)}.community-live-note.offline{color:var(--warning)}
+
+/* Mobile menu toggle */
+.mobile-menu-toggle{display:none;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line,#dbe2ef);border-radius:8px;background:var(--card,#fff);color:var(--ink,#172337);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.mobile-menu-toggle-icon{display:inline-grid;gap:3px;width:16px}
+.mobile-menu-toggle-icon span{display:block;height:2px;border-radius:2px;background:currentColor}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.account-sidebar-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.account-sidebar-menu{display:flex;flex-direction:column;min-height:0;flex:1}
+@media(max-width:760px){
+  .topbar{height:auto;min-height:65px;padding:12px 18px;flex-wrap:wrap;gap:12px;align-items:flex-start}
+  .topbar-left{width:100%;justify-content:space-between}
+  .mobile-menu-toggle{display:inline-flex}
+  .topbar .topbar-nav{display:none;width:100%;flex-direction:column;align-items:flex-start;gap:10px;padding:4px 0}
+  .topbar .topbar-nav[data-open="true"]{display:flex}
+  .topbar-left:hover + .topbar-nav,.topbar .topbar-nav:hover{display:flex}
+  .nav-actions{width:100%;justify-content:space-between;gap:12px}
+}
+@media(max-width:620px){
+  .account-sidebar-top{width:100%}
+  .account-menu-toggle{display:inline-flex}
+  .account-sidebar-menu{display:none;width:100%;margin-top:10px}
+  .account-sidebar-menu[data-open="true"]{display:flex}
+  .account-sidebar-top:hover + .account-sidebar-menu,.account-sidebar-menu:hover{display:flex}
+  .account-sidebar .account-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;margin:8px 0 0;gap:3px;max-height:none}
+  .account-sidebar .account-nav-link{white-space:normal}
+  .account-sidebar .account-sidebar-label,.account-sidebar .account-user,.account-sidebar .account-signout{display:flex}
+  .account-sidebar .account-sidebar-label{display:block}
+  .account-sidebar .account-signout{display:block}
+}
+@media(max-width:400px){
+  .account-sidebar .account-nav{grid-template-columns:1fr}
+}
+@media(min-width:761px){
+  .topbar .topbar-nav{display:flex !important}
+}
+@media(min-width:621px){
+  .account-sidebar-menu{display:flex !important}
+  .account-menu-toggle{display:none !important}
+}

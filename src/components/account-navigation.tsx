@@ -3,6 +3,7 @@ import SignOutButton from "@/components/sign-out-button";
 import type { getCurrentUser } from "@/lib/auth";
 import ThemeSelector from "@/components/theme-selector";
 import BrandLogo from "@/components/brand-logo";
+import MobileMenuToggle from "@/components/mobile-menu-toggle";
 
 type AccountUser = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>;
 
@@ -47,9 +48,13 @@ function NavIcon({ name }: { name: IconName }) {
 
 export default function AccountNavigation({ user, activeHref }: { user: AccountUser; activeHref?: string }) {
   return <aside className="account-sidebar">
-    <BrandLogo />
-    <ThemeSelector />
-    <nav className="account-nav" aria-label={user.role === "ADMIN" ? "Administration and operations" : "Account services"}>
+    <div className="account-sidebar-top">
+      <BrandLogo />
+      <MobileMenuToggle targetId="account-sidebar-menu" label="Menu" className="mobile-menu-toggle account-menu-toggle" />
+    </div>
+    <div id="account-sidebar-menu" className="account-sidebar-menu" data-open="false">
+      <ThemeSelector />
+      <nav className="account-nav" aria-label={user.role === "ADMIN" ? "Administration and operations" : "Account services"}>
       {user.role === "USER" && <>
         <p className="account-sidebar-label">YOUR ACCOUNT</p>
         {accountServices.map((service) => <Link className={activeHref === service.href ? "account-nav-link selected" : "account-nav-link"} href={service.href} key={service.name}><span className="account-nav-icon"><NavIcon name={service.icon} /></span>{service.name}</Link>)}
@@ -78,8 +83,9 @@ export default function AccountNavigation({ user, activeHref }: { user: AccountU
         <p className="account-sidebar-label staff-nav-label">YOUR ACCOUNT</p>
         <Link className={activeHref === "/account/profile" ? "account-nav-link selected" : "account-nav-link"} href="/account/profile"><span className="account-nav-icon"><NavIcon name="profile" /></span>My profile</Link>
       </>}
-    </nav>
-    <div className="account-user"><span className="account-avatar">{user.name.slice(0, 1).toUpperCase()}</span><div><strong>{user.name}</strong><small>{user.email}</small></div></div>
-    <SignOutButton />
+      </nav>
+      <div className="account-user"><span className="account-avatar">{user.name.slice(0, 1).toUpperCase()}</span><div><strong>{user.name}</strong><small>{user.email}</small></div></div>
+      <SignOutButton />
+    </div>
   </aside>;
 }
