@@ -496,3 +496,21 @@ body{background:var(--paper);color:var(--ink)}
 .password-input-wrap input{width:100%;padding-right:64px}
 .password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:1px solid var(--line,#dbe2ef);background:var(--card,#fff);color:var(--ink,#172337);font:inherit;font-size:11px;font-weight:700;padding:5px 8px;border-radius:6px;cursor:pointer}
 .password-toggle:hover{filter:brightness(0.98)}
+
+/* Account top info bar */
+.account-topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:-8px 0 22px;padding:12px 14px;border:1px solid var(--line,#dbe2ef);border-radius:12px;background:var(--card,#fff)}
+.account-topbar-left{display:grid;gap:4px}
+.account-topbar-title{font-size:18px;letter-spacing:-.4px;color:var(--ink,#172337)}
+.account-topbar-actions{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.account-topbar-pill{display:grid;gap:3px;min-width:140px;padding:10px 12px;border:1px solid var(--line,#dbe2ef);border-radius:10px;background:var(--paper,#f7f8fb);color:inherit;text-decoration:none}
+.account-topbar-pill:hover{border-color:#d2b35d;background:#fffaf0}
+.account-topbar-pill-label{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--muted,#69758a);font-weight:700}
+.account-topbar-pill strong{font-size:13px;color:var(--ink,#172337);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){
+  .account-topbar{flex-direction:column;align-items:stretch;margin:0 0 18px;padding:12px}
+  .account-topbar-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .account-topbar-pill{min-width:0}
+}
+@media(max-width:420px){
+  .account-topbar-actions{grid-template-columns:1fr}
+}
