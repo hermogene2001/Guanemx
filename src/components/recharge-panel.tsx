@@ -294,19 +294,6 @@ export default function RechargePanel({ userId, rate, minimumAmount }: { userId:
       {wallets.length === 0 && <p className="deposit-method-note">Crypto deposits are not available yet. Check back after the administrator adds wallet addresses.</p>}
     </section>
 
-    <section className="deposit-method-card">
-      <header className="deposit-method-heading"><span className="deposit-method-icon" aria-hidden="true">📱</span><div><h3>E-CASH</h3><p>Pay using mobile money or e-cash code</p></div></header>
-      <div className="deposit-wallet-options">
-        {ECASH_OPTIONS.map((opt) => (
-          <button key={opt.key} type="button" className="deposit-wallet-option" onClick={() => choosePaymentMethod("ECASH", opt.key)}>
-            <span className="deposit-wallet-symbol">{opt.icon}</span>
-            <span className="deposit-wallet-name"><strong>{opt.name}</strong><small>{opt.network}</small></span>
-            <span className="deposit-chevron" aria-hidden="true">›</span>
-          </button>
-        ))}
-      </div>
-      <p className="deposit-method-note">Choose any option to continue through the same request, instruction, and confirmation steps.</p>
-    </section>
 
     <section className="deposit-method-card">
       <header className="deposit-method-heading"><span className="deposit-method-icon" aria-hidden="true">💳</span><div><h3>CARDS</h3><p>Pay with a debit or credit card</p></div></header>
