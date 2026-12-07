@@ -49,6 +49,7 @@ export default async function RobotsPage() {
           durationDays: plan.durationDays,
           price: plan.price.toFixed(2),
           dailyReturnPercentage: plan.dailyReturnPercentage.toFixed(2),
+      payoutMode: plan.payoutMode,
           projectedCycleEarnings: calculateCycleEarning(plan.price, plan.dailyReturnPercentage, plan.durationDays).toFixed(2),
           currency: plan.currency,
         })),

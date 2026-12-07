@@ -68,6 +68,7 @@ export async function POST(request: NextRequest) {
           startAt: now,
           expiresAt,
           dailyReturnPercentage: plan.dailyReturnPercentage,
+          payoutMode: plan.payoutMode,
         },
         include: { robot: { select: { name: true } }, robotPlan: { select: { name: true } } },
       });

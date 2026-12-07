@@ -69,8 +69,19 @@ export async function POST(request: NextRequest) {
       });
       if (priorFriday) throw new Error("WEEKLY_LIMIT");
       const wallet = await tx.wallet.upsert({ where: { userId: user.id }, create: { userId: user.id, currency: CURRENCY }, update: {} });
+      let withdrawable = parsed.data.sourceBalance === "MAIN" ? wallet.availableBalance : wallet.growthBalance;
+      if (parsed.data.sourceBalance === "GROWTH") {
+        // Compound earnings sit in Growth Balance but are only withdrawable after the product expires/releases.
+        const unreleased = await tx.transaction.aggregate({
+          where: { userId: user.id, type: "ROBOT_EARNING", status: "COMPLETED", subscription: { payoutMode: "COMPOUND", compoundReleasedAt: null } },
+          _sum: { amount: true },
+        });
+        const locked = new Prisma.Decimal(unreleased._sum.amount ?? 0);
+        withdrawable = wallet.growthBalance.sub(locked);
+        if (withdrawable.lt(0)) withdrawable = new Prisma.Decimal(0);
+      }
+      if (withdrawable.lt(amount)) throw new Error("INSUFFICIENT_BALANCE");
       const before = parsed.data.sourceBalance === "MAIN" ? wallet.availableBalance : wallet.growthBalance;
-      if (before.lt(amount)) throw new Error("INSUFFICIENT_BALANCE");
       const after = before.sub(amount);
       await tx.wallet.update({ where: { id: wallet.id }, data: parsed.data.sourceBalance === "MAIN" ? { availableBalance: after } : { growthBalance: after } });
       const transaction = await tx.transaction.create({ data: {

@@ -92,18 +92,19 @@ model Robot {
 }
 
 model RobotPlan {
-  id                    String         @id @default(cuid())
+  id                    String            @id @default(cuid())
   robotId               String
   name                  String
   description           String?
   durationDays          Int
-  price                 Decimal        @db.Decimal(18, 2)
-  currency              String         @db.VarChar(3)
-  status                PlanStatus     @default(ACTIVE)
-  createdAt             DateTime       @default(now())
-  updatedAt             DateTime       @updatedAt
-  dailyReturnPercentage Decimal        @default(0) @db.Decimal(5, 2)
-  robot                 Robot          @relation(fields: [robotId], references: [id])
+  price                 Decimal           @db.Decimal(18, 2)
+  currency              String            @db.VarChar(3)
+  status                PlanStatus        @default(ACTIVE)
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+  dailyReturnPercentage Decimal           @default(0) @db.Decimal(5, 2)
+  payoutMode            EarningPayoutMode @default(DAILY)
+  robot                 Robot             @relation(fields: [robotId], references: [id])
   subscriptions         Subscription[]
 
   @@index([robotId, status])
@@ -185,8 +186,10 @@ model Subscription {
   updatedAt             DateTime           @updatedAt
   idempotencyKey        String?            @unique
   dailyReturnPercentage Decimal            @default(0) @db.Decimal(5, 2)
+  payoutMode            EarningPayoutMode  @default(DAILY)
   daysCompleted         Int                @default(0)
   lastCreditedAt        DateTime?
+  compoundReleasedAt    DateTime?
   robot                 Robot              @relation(fields: [robotId], references: [id])
   robotPlan             RobotPlan          @relation(fields: [robotPlanId], references: [id])
   user                  User               @relation(fields: [userId], references: [id])
@@ -509,4 +512,9 @@ enum PerformanceKind {
   SIMULATED
   HISTORICAL
   REAL
+}
+
+enum EarningPayoutMode {
+  DAILY
+  COMPOUND
 }

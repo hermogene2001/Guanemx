@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 const activePlanSelection = {
   where: { status: PlanStatus.ACTIVE },
   orderBy: { price: "asc" as const },
-  select: { id: true, name: true, description: true, durationDays: true, price: true, dailyReturnPercentage: true, currency: true },
+  select: { id: true, name: true, description: true, durationDays: true, price: true, dailyReturnPercentage: true, payoutMode: true, currency: true },
 };
 
 const robotListingSelection = {

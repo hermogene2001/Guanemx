@@ -16,7 +16,7 @@ type MarketplaceRobot = {
   robotType: string;
   tier: Tier;
   imageUrl: string | null;
-  plans: { id: string; name: string; durationDays: number; price: string; dailyReturnPercentage: string; projectedCycleEarnings: string; currency: string }[];
+  plans: { id: string; name: string; durationDays: number; price: string; dailyReturnPercentage: string; projectedCycleEarnings: string; currency: string; payoutMode?: "DAILY" | "COMPOUND" }[];
 };
 
 const filters: { label: string; value: Tier | "ALL" }[] = [
@@ -69,7 +69,7 @@ export default function RobotMarketplace({ robots }: { robots: MarketplaceRobot[
       return <article className="marketplace-robot-row" key={robot.id}>
         <RobotPortrait tier={robot.tier} slug={robot.slug} imageUrl={robot.imageUrl} />
         <div className="marketplace-robot-info"><div className="marketplace-robot-title"><h2>{robot.name}</h2><span className={`tier-tag tier-${robot.tier.toLowerCase()}`}>{robot.tier}</span></div><p>{robot.description}</p><small>{robot.robotType} · {robot.market} · {robot.riskLevel} risk</small></div>
-        <div className="marketplace-plan-fact"><strong>{plan.dailyReturnPercentage}%</strong><small>Configured daily return</small></div>
+        <div className="marketplace-plan-fact"><strong>{plan.dailyReturnPercentage}%</strong><small>{plan.payoutMode === "COMPOUND" ? "Daily return (compound)" : "Configured daily return"}</small></div>
         <div className="marketplace-plan-fact"><strong>{plan.durationDays} Days</strong><small>Duration</small></div>
         <div className="marketplace-plan-fact"><strong>{plan.currency} {formatPrice(plan.projectedCycleEarnings)}</strong><small>Projected earnings for full cycle</small></div>
         <div className="marketplace-plan-fact marketplace-price"><strong>{plan.currency} {formatPrice(plan.price)}</strong><small>Price · {robot.plans.length} {robot.plans.length === 1 ? "plan" : "plans"}</small></div>

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isAuthorizedCronRequest } from "@/lib/cron-auth";
-import { runRobotEarnings } from "@/lib/robot-earnings";
+import { releaseMaturedCompoundSubscriptions, runRobotEarnings } from "@/lib/robot-earnings";
 import { logger } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
@@ -22,8 +22,10 @@ async function runScheduledMaintenance(request: NextRequest) {
       prisma.verificationToken.deleteMany({ where: { expiresAt: { lte: now } } }),
       prisma.userSession.deleteMany({ where: { expiresAt: { lte: now } } }),
     ]);
+    const releasedCompound = await releaseMaturedCompoundSubscriptions(now);
     logger.info("subscription_maintenance_completed", {
       creditedRobotDays: earnings.processedCount,
+      releasedCompoundSubscriptions: releasedCompound,
       expiredSubscriptions: subscriptions.count,
       removedExpiredVerificationTokens: tokens.count,
       removedExpiredSessions: sessions.count,
@@ -31,6 +33,7 @@ async function runScheduledMaintenance(request: NextRequest) {
     return NextResponse.json({
       completedAt: now.toISOString(),
       creditedRobotDays: earnings.processedCount,
+      releasedCompoundSubscriptions: releasedCompound,
       expiredSubscriptions: subscriptions.count,
       removedExpiredVerificationTokens: tokens.count,
       removedExpiredSessions: sessions.count,

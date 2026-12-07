@@ -28,7 +28,8 @@ const planFields = z.object({
   description: z.string().trim().max(2000).optional().default(""),
   durationDays: z.coerce.number().int().min(1).max(3650),
   price: z.coerce.number().positive().max(1000000000000),
-  dailyReturnPercentage: z.coerce.number().min(0).max(100)
+  dailyReturnPercentage: z.coerce.number().min(0).max(100),
+  payoutMode: z.enum(["DAILY", "COMPOUND"]).optional()
     .refine((value) => new Prisma.Decimal(String(value)).decimalPlaces() <= 2, "Daily return must have no more than two decimal places."),
   status: z.enum(["ACTIVE", "INACTIVE"]).default("ACTIVE"),
 });
@@ -47,7 +48,8 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("planReturn"),
     planId: z.string().min(1),
-    dailyReturnPercentage: z.coerce.number().positive().max(100)
+    dailyReturnPercentage: z.coerce.number().positive().max(100),
+  payoutMode: z.enum(["DAILY", "COMPOUND"]).default("DAILY")
       .refine((value) => new Prisma.Decimal(String(value)).decimalPlaces() <= 2, "Daily return must have no more than two decimal places."),
   }),
   z.object({ action: z.literal("planStatus"), planId: z.string().min(1), status: z.enum(["ACTIVE", "INACTIVE"]) }),
