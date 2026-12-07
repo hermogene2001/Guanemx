@@ -182,7 +182,7 @@ async function creditOneDay(subscriptionId: string, now: Date): Promise<CreditRe
         const wallet = await tx.wallet.findUnique({ where: { userId: subscription.userId } });
         if (!wallet) throw new Error(`Wallet not found for subscription ${subscription.id}.`);
 
-        const isCompound = (subscription as any).payoutMode === "COMPOUND";
+        const isCompound = subscription.payoutMode === "COMPOUND";
         const balanceType = isCompound ? "GROWTH" : "MAIN";
         const balanceBefore = isCompound ? wallet.growthBalance : wallet.availableBalance;
         const balanceAfter = balanceBefore.plus(earning);
@@ -244,7 +244,7 @@ async function processSubscription(subscriptionId: string, now: Date) {
     });
     if (!state) break;
     // Release matured compound subscriptions even if no more days to credit.
-    if ((state as any).payoutMode === "COMPOUND" && !(state as any).compoundReleasedAt && (state.daysCompleted >= state.robotPlan.durationDays || state.status === "EXPIRED")) {
+    if (state.payoutMode === "COMPOUND" && !state.compoundReleasedAt && (state.daysCompleted >= state.robotPlan.durationDays || state.status === "EXPIRED")) {
       await prisma.$transaction(async (tx) => { await releaseCompoundIfMature(tx, subscriptionId, now); }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
     }
     if (state.daysCompleted >= state.robotPlan.durationDays) break;
@@ -264,7 +264,7 @@ async function processSubscription(subscriptionId: string, now: Date) {
 export async function releaseMaturedCompoundSubscriptions(now = new Date()) {
   let released = 0;
   const subscriptions = await prisma.subscription.findMany({
-    where: { status: "EXPIRED", payoutMode: "COMPOUND" as any, compoundReleasedAt: null },
+    where: { status: "EXPIRED", payoutMode: "COMPOUND", compoundReleasedAt: null },
     select: { id: true },
   });
   for (const subscription of subscriptions) {
@@ -296,7 +296,7 @@ export async function settleDueEarnings(userId: string, now = new Date()) {
         userId,
         OR: [
           { status: "ACTIVE", dailyReturnPercentage: { gt: 0 }, robot: { status: "ACTIVE" } },
-          { status: "EXPIRED", payoutMode: "COMPOUND" as any, compoundReleasedAt: null },
+          { status: "EXPIRED", payoutMode: "COMPOUND", compoundReleasedAt: null },
         ],
       },
       select: { id: true },
@@ -327,7 +327,7 @@ export async function runRobotEarnings(now = new Date()) {
       where: {
         OR: [
           { status: "ACTIVE", dailyReturnPercentage: { gt: 0 }, robot: { status: "ACTIVE" } },
-          { status: "EXPIRED", payoutMode: "COMPOUND" as any, compoundReleasedAt: null },
+          { status: "EXPIRED", payoutMode: "COMPOUND", compoundReleasedAt: null },
         ],
       },
       select: { id: true },
