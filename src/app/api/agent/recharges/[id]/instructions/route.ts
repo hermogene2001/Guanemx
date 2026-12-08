@@ -44,8 +44,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     });
     return NextResponse.json({ sentAt: sentAt.toISOString(), sender: { name: sender.name, role: sender.role }, reusableInstructions: parsed.data.applyToAll ? parsed.data.instructions : null });
   } catch (error) {
-    if (error instanceof Error && error.message === "NOT_ASSIGNED") return NextResponse.json({ error: "Recharge request was not found or is assigned to another agent." }, { status: 404 });
-    if (error instanceof Error && error.message === "ALREADY_REVIEWED") return NextResponse.json({ error: "This recharge request is no longer pending." }, { status: 409 });
+    if (error instanceof Error && error.message === "NOT_ASSIGNED") return NextResponse.json({ error: "Deposit request was not found or is assigned to another agent." }, { status: 404 });
+    if (error instanceof Error && error.message === "ALREADY_REVIEWED") return NextResponse.json({ error: "This deposit request is no longer pending." }, { status: 409 });
     console.error(JSON.stringify({ event: "recharge_instructions_failed", message: error instanceof Error ? error.message : "unknown error" }));
     return NextResponse.json({ error: "Payment instructions could not be sent." }, { status: 500 });
   }

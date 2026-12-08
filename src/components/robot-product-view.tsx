@@ -121,7 +121,7 @@ export default function RobotProductView({ robot }: { robot: RobotProduct }) {
       </div>
       <div className="product-checkout-actions">
         <button className="product-subscribe-button" type="button" onClick={() => void subscribe()} disabled={!selectedPlan || checkoutBusy || Boolean(checkoutNotice)}>{checkoutBusy ? "Processing…" : checkoutNotice ? "Subscription active" : "Subscribe now"}{selectedPlan && <span> · {selectedPlan.currency} {formatPrice(selectedPlan.price)} from Main Balance</span>}</button>
-        {checkoutError && <p className="auth-error" role="alert">{checkoutError} {checkoutError.includes("Main Balance") && <Link href="/account/recharge">Recharge</Link>}</p>}
+        {checkoutError && <p className="auth-error" role="alert">{checkoutError} {checkoutError.includes("Main Balance") && <Link href="/account/deposit">Deposit</Link>}</p>}
         {checkoutNotice && <p className="finance-success" role="status">{checkoutNotice} <Link href="/account/my-robots">View My Robots</Link></p>}
         <small className="product-checkout-disclaimer">One-time charge. Projected cycle earnings assume every daily credit is made for the full duration; configured rates are not guaranteed and you may lose your investment.</small>
       </div>

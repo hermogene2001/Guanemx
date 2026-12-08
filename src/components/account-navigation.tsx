@@ -15,7 +15,7 @@ export const accountServices: { icon: IconName; name: string; href: string }[] =
   { icon: "robot", name: "Robot marketplace", href: "/robots" },
   { icon: "layers", name: "My robots", href: "/account/my-robots" },
   { icon: "wallet", name: "Wallet", href: "/account/wallet" },
-  { icon: "recharge", name: "Recharge", href: "/account/recharge" },
+  { icon: "recharge", name: "Deposit", href: "/account/deposit" },
   { icon: "bank", name: "Payout Setup", href: "/account/payout-setup" },
   { icon: "withdraw", name: "Withdrawals", href: "/account/withdrawals" },
   { icon: "receipt", name: "Transactions", href: "/account/transactions" },

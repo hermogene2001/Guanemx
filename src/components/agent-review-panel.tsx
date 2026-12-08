@@ -105,7 +105,7 @@ function ConfirmModal({
       onKeyDown={handleKey}
     >
       <div className="agent-modal">
-        <p className="label">{active.kind === "recharge" ? "RECHARGE REQUEST" : "WITHDRAWAL REQUEST"}</p>
+        <p className="label">{active.kind === "recharge" ? "DEPOSIT REQUEST" : "WITHDRAWAL REQUEST"}</p>
         <h2 id="modal-title">{active.label}</h2>
         <p className="agent-modal-meta">
           <strong>{active.clientName}</strong> · {formatUsd(active.amount)}
@@ -153,7 +153,7 @@ function ConfirmModal({
   );
 }
 
-// ─── Recharge Card ────────────────────────────────────────────────────────────
+// ─── Deposit Card ────────────────────────────────────────────────────────────
 
 function RechargeCard({
   item,
@@ -181,7 +181,7 @@ function RechargeCard({
   const [chatOpen, setChatOpen] = useState(false);
   useEffect(() => setInstructions(item.paymentInstructions ?? reusableInstructions), [item.paymentInstructions, reusableInstructions]);
   return (
-    <article className="agent-request-card agent-recharge-card" aria-label={`Recharge from ${item.client.name}`}>
+    <article className="agent-request-card agent-recharge-card" aria-label={`Deposit from ${item.client.name}`}>
       <div className="agent-request-main">
         <div className="agent-request-amount">
           <strong>{formatMoney(item.amount, item.currency)}</strong>
@@ -205,7 +205,7 @@ function RechargeCard({
       <form className="agent-instruction-form" onSubmit={(event) => { event.preventDefault(); onSendInstructions(item.id, instructions.trim(), canSaveTemplate && applyToAll); }}>
         <label className="auth-field">Payment instructions for client<textarea value={instructions} onChange={(event) => setInstructions(event.target.value)} maxLength={1500} rows={3} placeholder="Enter the PWC code and clear payment steps, or the payment details the client needs." required /></label>
         <small>These instructions appear on the client&apos;s processing screen and refresh automatically.</small>
-        {canSaveTemplate && <label className="agent-instruction-option"><input type="checkbox" checked={applyToAll} onChange={(event) => onApplyToAllChange(event.target.checked)} /><span>Apply to all my pending and future recharge requests</span></label>}
+        {canSaveTemplate && <label className="agent-instruction-option"><input type="checkbox" checked={applyToAll} onChange={(event) => onApplyToAllChange(event.target.checked)} /><span>Apply to all my pending and future deposit requests</span></label>}
         <button type="submit" className="button button-quiet" disabled={isBusy || !instructions.trim()}>{isBusy ? "Sending…" : item.paymentInstructions ? "Update instructions" : "Send instructions to client"}</button>
       </form>
       <div className="agent-request-actions">
@@ -234,7 +234,7 @@ function RechargeCard({
               kind: "recharge",
               id: item.id,
               action: "reject",
-              label: "Reject recharge",
+              label: "Reject deposit",
               clientName: item.client.name,
               amount: item.amount,
               isDestructive: true,
@@ -423,9 +423,9 @@ export default function AgentReviewPanel({ userId, rate, isAgent }: { userId: st
       }
       // Build success message
       if (kind === "recharge" && data.status === "CONFIRMED") {
-        setToast(`Recharge confirmed — ${formatUsd(data.creditedAmount ?? "0")} credited.`);
+        setToast(`Deposit confirmed — ${formatUsd(data.creditedAmount ?? "0")} credited.`);
       } else if (kind === "recharge" && data.status === "REJECTED") {
-        setToast("Recharge rejected.");
+        setToast("Deposit rejected.");
       } else if (kind === "withdrawal" && data.status === "APPROVED") {
         setToast(`Withdrawal approved — ${formatUsd(data.netPayout ?? "0")} queued for manual payout.`);
       } else if (kind === "withdrawal" && data.status === "REJECTED") {
@@ -497,7 +497,7 @@ export default function AgentReviewPanel({ userId, rate, isAgent }: { userId: st
             className={tab === "recharges" ? "agent-tab active" : "agent-tab"}
             onClick={() => setTab("recharges")}
           >
-            Recharges
+            Deposits
             {pendingRecharges > 0 && (
               <span className="agent-tab-badge">{pendingRecharges}</span>
             )}
@@ -530,7 +530,7 @@ export default function AgentReviewPanel({ userId, rate, isAgent }: { userId: st
             recharges.length === 0 ? (
               <div className="agent-empty-state">
                 <span className="agent-empty-icon">✓</span>
-                <p>No pending recharge requests assigned to you.</p>
+                <p>No pending deposit requests assigned to you.</p>
               </div>
             ) : (
               <div className="agent-request-list">

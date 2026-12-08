@@ -21,9 +21,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }, { isolationLevel: "Serializable" });
     return NextResponse.json({ status: "CANCELLED" });
   } catch (error) {
-    if (error instanceof Error && error.message === "NOT_FOUND") return NextResponse.json({ error: "Recharge request was not found." }, { status: 404 });
+    if (error instanceof Error && error.message === "NOT_FOUND") return NextResponse.json({ error: "Deposit request was not found." }, { status: 404 });
     if (error instanceof Error && error.message === "NOT_PENDING") return NextResponse.json({ error: "This recharge can no longer be cancelled." }, { status: 409 });
     console.error(JSON.stringify({ event: "recharge_cancel_failed", message: error instanceof Error ? error.message : "unknown error" }));
-    return NextResponse.json({ error: "Recharge request could not be cancelled." }, { status: 500 });
+    return NextResponse.json({ error: "Deposit request could not be cancelled." }, { status: 500 });
   }
 }

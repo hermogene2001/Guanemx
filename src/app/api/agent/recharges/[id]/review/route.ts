@@ -69,9 +69,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
     return NextResponse.json(outcome);
   } catch (error) {
-    if (error instanceof Error && error.message === "NOT_ASSIGNED") return NextResponse.json({ error: "Recharge request was not found or is assigned to another agent." }, { status: 404 });
-    if (error instanceof Error && error.message === "ALREADY_REVIEWED") return NextResponse.json({ error: "This recharge request has already been reviewed." }, { status: 409 });
+    if (error instanceof Error && error.message === "NOT_ASSIGNED") return NextResponse.json({ error: "Deposit request was not found or is assigned to another agent." }, { status: 404 });
+    if (error instanceof Error && error.message === "ALREADY_REVIEWED") return NextResponse.json({ error: "This deposit request has already been reviewed." }, { status: 409 });
     console.error(JSON.stringify({ event: "recharge_review_failed", message: error instanceof Error ? error.message : "unknown error" }));
-    return NextResponse.json({ error: "Recharge review could not be completed." }, { status: 500 });
+    return NextResponse.json({ error: "Deposit review could not be completed." }, { status: 500 });
   }
 }

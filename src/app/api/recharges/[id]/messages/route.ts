@@ -19,7 +19,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   if (!user) return NextResponse.json({ error: "Sign in to open this recharge chat." }, { status: 401 });
   const { id } = await params;
   const recharge = await getAccessibleRequest(id, user.id, user.role);
-  if (!recharge) return NextResponse.json({ error: "Recharge request was not found." }, { status: 404 });
+  if (!recharge) return NextResponse.json({ error: "Deposit request was not found." }, { status: 404 });
   const messages = await prisma.rechargeMessage.findMany({
     where: { rechargeRequestId: id }, orderBy: { createdAt: "desc" }, take: 100,
     include: { sender: { select: { id: true, name: true, role: true } } },
@@ -57,7 +57,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }, { isolationLevel: "Serializable" });
     return NextResponse.json({ message: { id: message.id, body: message.body, createdAt: message.createdAt.toISOString(), sender: message.sender } }, { status: 201 });
   } catch (error) {
-    if (error instanceof Error && error.message === "NOT_FOUND") return NextResponse.json({ error: "Recharge request was not found." }, { status: 404 });
+    if (error instanceof Error && error.message === "NOT_FOUND") return NextResponse.json({ error: "Deposit request was not found." }, { status: 404 });
     if (error instanceof Error && error.message === "CHAT_CLOSED") return NextResponse.json({ error: "This recharge chat is closed because the request is no longer pending." }, { status: 409 });
     console.error(JSON.stringify({ event: "recharge_chat_send_failed", message: error instanceof Error ? error.message : "unknown error" }));
     return NextResponse.json({ error: "Message could not be sent." }, { status: 500 });

@@ -89,7 +89,7 @@ export async function POST(request: NextRequest) {
       return { kind: "success" as const, subscription, replayed: false };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 
-    if (result.kind === "insufficient") return NextResponse.json({ error: "Your Main Balance does not cover this plan. Recharge your wallet and try again." }, { status: 409 });
+    if (result.kind === "insufficient") return NextResponse.json({ error: "Your Main Balance does not cover this plan. Deposit funds and try again." }, { status: 409 });
     if (result.kind === "unavailable") return NextResponse.json({ error: "This plan is no longer available." }, { status: 404 });
     if (result.kind === "currency") return NextResponse.json({ error: "This plan uses a currency that checkout does not support." }, { status: 409 });
     if (result.kind === "wallet") return NextResponse.json({ error: "Your USD wallet is not available. Contact support." }, { status: 409 });

@@ -65,7 +65,7 @@ function HistoryRow({ item }: { item: HistoryItem }) {
       <div className="agent-history-main">
         <div className="agent-history-top">
           <span className="agent-history-kind">
-            {item.kind === "recharge" ? "Recharge" : "Withdrawal"}
+            {item.kind === "recharge" ? "Deposit" : "Withdrawal"}
           </span>
           <StatusBadge status={item.status} />
         </div>
@@ -150,7 +150,7 @@ export default function AgentHistoryPanel() {
     <div className="finance-card" style={{ marginTop: "24px" }}>
       <span className="label">REVIEW HISTORY</span>
       <h2>Recent decisions</h2>
-      <p>All recharge and withdrawal requests you have reviewed, most recent first.</p>
+      <p>All deposit and withdrawal requests you have reviewed, most recent first.</p>
 
       {error && <p className="auth-error" role="alert">{error}</p>}
 

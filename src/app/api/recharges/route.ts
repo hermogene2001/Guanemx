@@ -18,7 +18,7 @@ const rechargeSchema = z.object({
 
 export async function GET() {
   const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "Sign in to view recharge requests." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Sign in to view deposit requests." }, { status: 401 });
   const recharges = await prisma.rechargeRequest.findMany({
     where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 50,
     select: {
@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
   if (!sameOriginRequest(request)) return NextResponse.json({ error: "Request origin could not be verified." }, { status: 403 });
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in before requesting a recharge." }, { status: 401 });
-  if (!await consumeRateLimit(request, "recharge-request", user.id, 5, 60 * 60 * 1000)) return NextResponse.json({ error: "Too many recharge requests. Try again later." }, { status: 429 });
+  if (!await consumeRateLimit(request, "recharge-request", user.id, 5, 60 * 60 * 1000)) return NextResponse.json({ error: "Too many deposit requests. Try again later." }, { status: 429 });
   const idempotencyKey = request.headers.get("idempotency-key");
   if (!idempotencyKey || idempotencyKey.length > 100) return NextResponse.json({ error: "A valid request key is required." }, { status: 400 });
   let body: unknown;
@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: `The minimum deposit is ${CURRENCY} ${settings.minimumDepositAmount.toFixed(0)}.` }, { status: 400 });
     }
     const agents = await prisma.user.findMany({ where: { role: "AGENT", status: "ACTIVE", phone: { not: null } }, select: { id: true } });
-    if (!agents.length) return NextResponse.json({ error: "Recharge is temporarily unavailable. No active payment agents are configured." }, { status: 503 });
+    if (!agents.length) return NextResponse.json({ error: "Deposits are temporarily unavailable. No active payment agents are configured." }, { status: 503 });
     if (parsed.data.paymentMethod === "CRYPTO" && !parsed.data.cryptoWalletId) return NextResponse.json({ error: "Choose a crypto wallet." }, { status: 400 });
     let cryptoWallet: { name: string; network: string; address: string } | null = null;
     if (parsed.data.paymentMethod === "CRYPTO") {
@@ -106,6 +106,6 @@ export async function POST(request: NextRequest) {
       if (duplicate?.userId === user.id) return NextResponse.json({ id: duplicate.id, status: duplicate.status, amount: duplicate.amount.toFixed(0), paymentMethod: duplicate.paymentMethod, cryptoName: duplicate.cryptoName, cryptoNetwork: duplicate.cryptoNetwork, cryptoAddress: duplicate.cryptoAddress, agent: duplicate.assignedAgent });
     }
     console.error(JSON.stringify({ event: "recharge_request_failed", message: error instanceof Error ? error.message : "unknown error" }));
-    return NextResponse.json({ error: "Recharge request could not be created. Please try again." }, { status: 500 });
+    return NextResponse.json({ error: "Deposit request could not be created. Please try again." }, { status: 500 });
   }
 }

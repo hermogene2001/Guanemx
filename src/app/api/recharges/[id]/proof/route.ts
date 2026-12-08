@@ -63,9 +63,9 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     where: { id },
     select: { userId: true, assignedAgentId: true, proofData: true, proofContentType: true, proofFileName: true },
   });
-  if (!recharge) return NextResponse.json({ error: "Recharge request was not found." }, { status: 404 });
+  if (!recharge) return NextResponse.json({ error: "Deposit request was not found." }, { status: 404 });
   const allowed = user.role === "ADMIN" || (user.role === "AGENT" && recharge.assignedAgentId === user.id) || recharge.userId === user.id;
-  if (!allowed) return NextResponse.json({ error: "Recharge request was not found." }, { status: 404 });
+  if (!allowed) return NextResponse.json({ error: "Deposit request was not found." }, { status: 404 });
   if (!recharge.proofData || !recharge.proofContentType) return NextResponse.json({ error: "No payment proof has been uploaded." }, { status: 404 });
   return new NextResponse(recharge.proofData, { headers: {
     "Content-Type": recharge.proofContentType,

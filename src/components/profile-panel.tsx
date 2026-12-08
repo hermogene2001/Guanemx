@@ -16,6 +16,6 @@ export default function ProfilePanel({ name, email, phone, referralCode }: { nam
   }
   return <div className="finance-layout">
     <section className="finance-card"><span className="label">PROFILE</span><h2>Personal information</h2><form className="finance-form" onSubmit={submit}><label className="auth-field">Full name<input name="name" defaultValue={name} minLength={2} maxLength={80} required /></label><label className="auth-field">Email address<input value={email} readOnly /></label><label className="auth-field">Phone number<input name="phone" defaultValue={phone} type="tel" autoComplete="tel" placeholder="+250..." /></label>{error && <p className="auth-error" role="alert">{error}</p>}{notice && <p className="finance-success" role="status">{notice}</p>}<button className="button" disabled={busy}>{busy ? "Saving…" : "Save profile"}</button></form></section>
-    <section className="finance-card"><span className="label">INVITATION</span><h2>Your referral code</h2><p>Share this code when someone creates an account. A recharge referral bonus is applied only when the bonus rate is configured by the operator.</p><div className="referral-code">{referralCode}</div></section>
+    <section className="finance-card"><span className="label">INVITATION</span><h2>Your referral code</h2><p>Share this code when someone creates an account. A deposit referral bonus is applied only when the bonus rate is configured by the operator.</p><div className="referral-code">{referralCode}</div></section>
   </div>;
 }

@@ -123,7 +123,7 @@ export default function RechargePanel({ userId, rate, minimumAmount }: { userId:
         body: JSON.stringify(body),
       });
       const data = await response.json() as { error?: string; id?: string };
-      if (!response.ok) { setError(data.error ?? "Recharge request failed."); return; }
+      if (!response.ok) { setError(data.error ?? "Deposit request failed."); return; }
       if (data.id) {
         setActiveRequestId(data.id);
         setPaymentScreen("processing");
@@ -139,14 +139,14 @@ export default function RechargePanel({ userId, rate, minimumAmount }: { userId:
 
   async function cancelActiveRequest() {
     if (!activeRequest || activeRequest.status !== "PENDING") return;
-    if (!window.confirm("Cancel this recharge request? The agent will no longer process it.")) return;
+    if (!window.confirm("Cancel this deposit request? The agent will no longer process it.")) return;
     setBusy(true);
     setError("");
     try {
       const response = await fetch(`/api/recharges/${activeRequest.id}/cancel`, { method: "POST" });
       const data = await response.json() as { error?: string };
       if (!response.ok) {
-        setError(data.error ?? "Recharge request could not be cancelled.");
+        setError(data.error ?? "Deposit request could not be cancelled.");
         await load();
         return;
       }
@@ -199,7 +199,7 @@ export default function RechargePanel({ userId, rate, minimumAmount }: { userId:
         <span aria-hidden="true">←</span> Back to payment methods
       </button>}
       <section className="mtn-screen-card" aria-live="polite">
-        <header className="mtn-screen-brand"><span className={(isMtnSelected || activeIsMtn) ? "mtn-brand-mark" : "payment-method-mark"}>{screenPaymentIcon}</span><div><h2>{screenPaymentTitle}</h2><p>{(isMtnSelected || activeIsMtn) ? "Mobile Money" : "Recharge instructions and request status"}</p></div></header>
+        <header className="mtn-screen-brand"><span className={(isMtnSelected || activeIsMtn) ? "mtn-brand-mark" : "payment-method-mark"}>{screenPaymentIcon}</span><div><h2>{screenPaymentTitle}</h2><p>{(isMtnSelected || activeIsMtn) ? "Mobile Money" : "Deposit instructions and request status"}</p></div></header>
 
         {paymentScreen === "details" && <>
           <div className="mtn-screen-title"><span>STEP 2 OF 4</span><h1>Enter your deposit amount</h1><p>Create a request, then follow the payment instructions from your assigned agent or admin.</p></div>
@@ -216,7 +216,7 @@ export default function RechargePanel({ userId, rate, minimumAmount }: { userId:
         {paymentScreen === "processing" && <div className="mtn-status-screen">
           {activeRequest?.status === "REJECTED" ? <>
             <span className="mtn-step-label">STEP 3 OF 4</span><div className="mtn-status-icon rejected" aria-hidden="true">!</div><h1>Payment needs attention</h1>
-            <p>Your agent could not confirm this recharge. Contact {activeRequest.agent.name}{activeRequest.agent.phone ? ` at ${activeRequest.agent.phone}` : ""} for help.</p>
+            <p>Your agent could not confirm this deposit. Contact {activeRequest.agent.name}{activeRequest.agent.phone ? ` at ${activeRequest.agent.phone}` : ""} for help.</p>
             <button className="deposit-submit" type="button" onClick={() => { setActiveRequestId(null); setPaymentScreen("details"); }}>Try another deposit</button>
           </> : <>
             <span className="mtn-step-label">STEP 3 OF 4</span><div className="mtn-status-icon processing" aria-hidden="true"><span /></div><h1>Processing your payment</h1>
@@ -234,7 +234,7 @@ export default function RechargePanel({ userId, rate, minimumAmount }: { userId:
             </div> : <div className="mtn-processing-note"><strong>Instructions will appear here</strong><p>{activeRequest?.paymentMethod === "CRYPTO" ? "Your assigned agent or an admin will confirm the crypto amount and payment steps here. Do not transfer before they confirm." : "Your assigned agent or an admin will post the payment details in this box. This page checks for updates automatically. Do not send money until the instructions appear."}</p></div>}
             {error && <p className="auth-error" role="alert">{error}</p>}
             <button className="button button-quiet" type="button" onClick={() => void load()}>Refresh status</button>
-            {activeRequest?.status === "PENDING" && <button className="mtn-cancel-button" type="button" disabled={busy} onClick={() => void cancelActiveRequest()}>{busy ? "Cancelling…" : "Cancel recharge request"}</button>}
+            {activeRequest?.status === "PENDING" && <button className="mtn-cancel-button" type="button" disabled={busy} onClick={() => void cancelActiveRequest()}>{busy ? "Cancelling…" : "Cancel deposit request"}</button>}
             {activeRequest?.status === "PENDING" && <section className="payment-proof-upload">
               <div><strong>Upload payment proof</strong><small>After paying, attach a receipt or screenshot. JPG, PNG, WebP, or PDF · up to 5 MB.</small></div>
               {activeRequest.proofFileName && <div className="payment-proof-current"><span>Uploaded: {activeRequest.proofFileName}{activeRequest.proofUploadedAt ? ` · ${new Date(activeRequest.proofUploadedAt).toLocaleString()}` : ""}</span><a href={`/api/recharges/${activeRequest.id}/proof`} target="_blank" rel="noreferrer">View proof</a></div>}
@@ -257,7 +257,7 @@ export default function RechargePanel({ userId, rate, minimumAmount }: { userId:
         </div>}
 
         {paymentScreen === "cancelled" && <div className="mtn-status-screen">
-          <div className="mtn-status-icon cancelled" aria-hidden="true">×</div><h1>Recharge request cancelled</h1>
+          <div className="mtn-status-icon cancelled" aria-hidden="true">×</div><h1>Deposit request cancelled</h1>
           <p>This request is no longer being processed, and no funds were added to your balance.</p>
           <button className="deposit-submit" type="button" onClick={() => { setActiveRequestId(null); setPaymentScreen("methods"); setPaymentMethod("AGENT"); setSelectedEcashKey(""); setSelectedCryptoKey(""); }}>Back to payment methods</button>
         </div>}
@@ -303,7 +303,7 @@ export default function RechargePanel({ userId, rate, minimumAmount }: { userId:
 
     <div className="deposit-columns activity-only">
       <section className="deposit-activity-card">
-        <div className="deposit-section-title"><span className="deposit-small-icon" aria-hidden="true">↻</span><div><h3>Recent deposits</h3><p>Your recharge activity</p></div></div>
+        <div className="deposit-section-title"><span className="deposit-small-icon" aria-hidden="true">↻</span><div><h3>Recent deposits</h3><p>Your deposit activity</p></div></div>
         {items.length === 0 ? <p className="finance-empty">No deposit requests yet.</p> : <div className="finance-list">{items.map((item) => <article className="finance-row" key={item.id}>
           <div><strong>{formatMoney(item.amount, item.currency)}</strong>{item.currency === "USD" && hasRate && <small>≈ {formatRwf(usdToRwf(item.amount, rate))}</small>}<small>{new Date(item.createdAt).toLocaleString()}</small><small>{rechargeMethodLabel(item)}</small></div>
           <div><span className={`finance-status ${item.status.toLowerCase()}`}>{item.status.toLowerCase()}</span><small>Agent: {item.agent.name}{item.agent.phone ? ` · ${item.agent.phone}` : ""}</small></div>

@@ -13,7 +13,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const allowed = recharge && (user.role === "ADMIN"
     || (user.role === "AGENT" && recharge.assignedAgentId === user.id)
     || (user.role === "USER" && recharge.userId === user.id));
-  if (!allowed) return NextResponse.json({ error: "Recharge request was not found." }, { status: 404 });
+  if (!allowed) return NextResponse.json({ error: "Deposit request was not found." }, { status: 404 });
 
   const encoder = new TextEncoder();
   let closeStream = () => {};
