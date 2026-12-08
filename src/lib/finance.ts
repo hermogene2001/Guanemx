@@ -68,8 +68,8 @@ export async function recordAudit(
 }
 
 export function configuredReferralBonusPercent() {
-  const parsed = Number(process.env.REFERRAL_RECHARGE_BONUS_PERCENT ?? "0");
-  return Number.isFinite(parsed) && parsed >= 0 && parsed <= 100 ? parsed : 0;
+  const parsed = Number(process.env.REFERRAL_RECHARGE_BONUS_PERCENT ?? "3");
+  return Number.isFinite(parsed) && parsed >= 0 && parsed <= 100 ? parsed : 3;
 }
 
 /**

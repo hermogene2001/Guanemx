@@ -4,9 +4,9 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
-type Props = { mode: "login" | "register"; nextPath: string };
+type Props = { mode: "login" | "register"; nextPath: string; invitationCode?: string };
 
-export default function AuthForm({ mode, nextPath }: Props) {
+export default function AuthForm({ mode, nextPath, invitationCode = "" }: Props) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -42,7 +42,7 @@ export default function AuthForm({ mode, nextPath }: Props) {
 
   return <form className="auth-form" onSubmit={submit}>
     {mode === "register" && <label className="auth-field">Full name<input name="name" autoComplete="name" minLength={2} maxLength={80} required /></label>}
-    {mode === "register" && <label className="auth-field">Invitation code <small>Optional</small><input name="invitationCode" maxLength={40} autoComplete="off" /></label>}
+    {mode === "register" && <label className="auth-field">Invitation code <small>Optional</small><input name="invitationCode" maxLength={40} autoComplete="off" defaultValue={invitationCode} /></label>}
     <label className="auth-field">Email address<input type="email" name="email" autoComplete="email" maxLength={254} required /></label>
     <label className="auth-field">Password
       <div className="password-input-wrap">
