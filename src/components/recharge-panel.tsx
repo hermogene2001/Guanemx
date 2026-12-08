@@ -273,13 +273,6 @@ export default function RechargePanel({ userId, rate, minimumAmount }: { userId:
       <button type="button" className="mtn-channel-select" onClick={() => choosePaymentMethod("ECASH", "MTN_MOMO")}><span><strong>Choose MTN Mobile Money</strong><small>Select this method to continue to the deposit amount and payment instructions.</small></span><span aria-hidden="true">›</span></button>
     </section>
 
-    <section className="deposit-method-card">
-      <header className="deposit-method-heading"><span className="deposit-method-icon" aria-hidden="true">$</span><div><h3>REAL USD</h3><p>Deposit US dollars using a bank transfer or wallet.</p></div></header>
-      <button type="button" className="deposit-method-row deposit-choice" onClick={() => choosePaymentMethod("BANK_TRANSFER")}><span className="deposit-flag" aria-hidden="true">🏦</span><span className="deposit-method-copy"><strong>Bank Transfer</strong><small>Transfer to bank details provided by agent</small></span><span className="deposit-chevron" aria-hidden="true">›</span></button>
-      <button type="button" className="deposit-method-row deposit-choice" onClick={() => choosePaymentMethod("AGENT")} style={{ marginTop: "8px" }}><span className="deposit-flag" aria-hidden="true">$</span><span className="deposit-method-copy"><strong>Agent-assisted transfer</strong><small>Transfer details from your assigned agent</small></span><span className="deposit-fast">Manual</span><span className="deposit-chevron" aria-hidden="true">›</span></button>
-      <p className="deposit-method-note">After requesting, an agent will be assigned with payment instructions. Your balance is credited only after the agent confirms receipt.</p>
-    </section>
-
     <section className="deposit-method-card crypto-method-card">
       <header className="deposit-method-heading"><span className="deposit-method-icon" aria-hidden="true">₿</span><div><h3>CRYPTOCURRENCY</h3><p>Choose from Tether, Tron, Bitcoin, Ethereum, or Binance Pay</p></div></header>
       <div className="deposit-wallet-options">
@@ -294,10 +287,6 @@ export default function RechargePanel({ userId, rate, minimumAmount }: { userId:
       {wallets.length === 0 && <p className="deposit-method-note">Crypto deposits are not available yet. Check back after the administrator adds wallet addresses.</p>}
     </section>
 
-
-    <section className="deposit-method-card">
-      <p className="deposit-method-note">Card payments are processed with agent assistance. You&apos;ll receive instructions after creating your request.</p>
-    </section>
 
     <div className="deposit-columns activity-only">
       <section className="deposit-activity-card">
