@@ -296,8 +296,6 @@ export default function RechargePanel({ userId, rate, minimumAmount }: { userId:
 
 
     <section className="deposit-method-card">
-      <header className="deposit-method-heading"><span className="deposit-method-icon" aria-hidden="true">💳</span><div><h3>CARDS</h3><p>Pay with a debit or credit card</p></div></header>
-      <button type="button" className="deposit-method-row deposit-choice" onClick={() => choosePaymentMethod("CARD")}><span className="deposit-flag" aria-hidden="true">💳</span><span className="deposit-method-copy"><strong>Visa / Mastercard</strong><small>Card deposit via agent assistance</small></span><span className="deposit-chevron" aria-hidden="true">›</span></button>
       <p className="deposit-method-note">Card payments are processed with agent assistance. You&apos;ll receive instructions after creating your request.</p>
     </section>
 
