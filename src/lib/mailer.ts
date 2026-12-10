@@ -61,7 +61,9 @@ export async function sendMail(message: MailMessage) {
 }
 
 export function appBaseUrl() {
-  return process.env.NEXT_PUBLIC_APP_URL?.trim() || "http://localhost:3000";
+  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  if (configured) return configured.replace(/\/$/, "");
+  return process.env.NODE_ENV === "production" ? "https://www.guanemx.com" : "http://localhost:3000";
 }
 
 /**
