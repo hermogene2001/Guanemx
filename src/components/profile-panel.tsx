@@ -5,7 +5,7 @@ import { useState } from "react";
 export default function ProfilePanel({ name, email, phone, referralCode, referralBonusPercent }: { name: string; email: string; phone: string; referralCode: string; referralBonusPercent: string }) {
   const [error, setError] = useState(""); const [notice, setNotice] = useState(""); const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
-  const inviteLink = typeof window !== "undefined" ? `${window.location.origin}/register?invite=${encodeURIComponent(referralCode)}` : `/register?invite=${encodeURIComponent(referralCode)}`;
+  const inviteLink = `https://www.guanemx.com/register?invite=${encodeURIComponent(referralCode)}`;
 
   async function copyInviteLink() {
     try {
