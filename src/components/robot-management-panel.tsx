@@ -34,7 +34,7 @@ export default function RobotManagementPanel() {
   async function load() {
     try {
       const response = await fetch("/api/admin/robots", { cache: "no-store" });
-      const data = await response.json() as { robots?: Robot[]; error?: string };
+      const data = await response.json().catch(() => ({})) as { robots?: Robot[]; error?: string };
       if (!response.ok) throw new Error(data.error ?? "Could not load robots.");
       setRobots(data.robots ?? []);
       setError("");
@@ -76,7 +76,7 @@ export default function RobotManagementPanel() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(editing ? { action: "update", ...data, imageData, imageContentType, removeImage } : { ...data, imageData, imageContentType, status: "DRAFT", plan: createPlan }),
       });
-      const result = await response.json() as { error?: string };
+      const result = await response.json().catch(() => ({})) as { error?: string };
       if (!response.ok) throw new Error(result.error ?? "Could not save robot.");
       setNotice(editing ? "Robot details updated." : "Robot and its first subscription plan created.");
       setEditing(null);
@@ -94,7 +94,7 @@ export default function RobotManagementPanel() {
     setBusyId(id); setError(""); setNotice("");
     try {
       const response = await fetch(`/api/admin/robots/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(action) });
-      const result = await response.json() as { error?: string };
+      const result = await response.json().catch(() => ({})) as { error?: string };
       if (!response.ok) throw new Error(result.error ?? "Could not update robot.");
       setNotice(successMessage);
       await load();

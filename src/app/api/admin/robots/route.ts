@@ -13,9 +13,9 @@ const planSchema = z.object({
   description: z.string().trim().max(2000).optional().default(""),
   durationDays: z.coerce.number().int().min(1).max(3650),
   price: z.coerce.number().positive().max(1000000000000),
-  dailyReturnPercentage: z.coerce.number().positive().max(100),
-  payoutMode: z.enum(["DAILY", "COMPOUND"]).default("DAILY")
+  dailyReturnPercentage: z.coerce.number().positive().max(100)
     .refine((value) => new Prisma.Decimal(String(value)).decimalPlaces() <= 2, "Daily return must have no more than two decimal places."),
+  payoutMode: z.enum(["DAILY", "COMPOUND"]).default("DAILY"),
   status: z.enum(["ACTIVE", "INACTIVE"]).default("ACTIVE"),
 });
 
