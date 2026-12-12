@@ -19,7 +19,7 @@ type MarketplaceRobot = {
   plans: { id: string; name: string; durationDays: number; price: string; dailyReturnPercentage: string; projectedCycleEarnings: string; currency: string; payoutMode?: "DAILY" | "COMPOUND" }[];
 };
 
-const filters: { label: string; value: Tier | "ALL" }[] = [
+const tierFilters: { label: string; value: Tier | "ALL" }[] = [
   { label: "All Robots", value: "ALL" },
   { label: "Beginner", value: "BEGINNER" },
   { label: "Pro", value: "PRO" },
@@ -56,20 +56,53 @@ function RobotPortrait({ tier, slug, imageUrl }: { tier: Tier; slug: string; ima
 export default function RobotMarketplace({ robots }: { robots: MarketplaceRobot[] }) {
   const [tier, setTier] = useState<Tier | "ALL">("ALL");
   const [query, setQuery] = useState("");
+  const [market, setMarket] = useState("ALL");
+  const [payout, setPayout] = useState<"ALL" | "DAILY" | "COMPOUND">("ALL");
+  const [sort, setSort] = useState<"FEATURED" | "PRICE_LOW" | "PRICE_HIGH" | "RETURN_HIGH">("FEATURED");
+
+  const markets = useMemo(() => Array.from(new Set(robots.map((r) => r.market).filter(Boolean))).sort((a, b) => a.localeCompare(b)), [robots]);
+
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    return robots.filter((robot) => (tier === "ALL" || robot.tier === tier)
-      && (!normalized || `${robot.name} ${robot.market} ${robot.robotType} ${robot.description}`.toLowerCase().includes(normalized)));
-  }, [robots, tier, query]);
+    const items = robots.filter((robot) => {
+      const plan = robot.plans[0];
+      return (tier === "ALL" || robot.tier === tier)
+        && (market === "ALL" || robot.market === market)
+        && (payout === "ALL" || (plan?.payoutMode ?? "DAILY") === payout)
+        && (!normalized || `${robot.name} ${robot.market} ${robot.robotType} ${robot.riskLevel} ${robot.description}`.toLowerCase().includes(normalized));
+    });
+    items.sort((a, b) => {
+      const pa = a.plans[0]; const pb = b.plans[0];
+      if (sort === "PRICE_LOW") return Number(pa?.price ?? 0) - Number(pb?.price ?? 0);
+      if (sort === "PRICE_HIGH") return Number(pb?.price ?? 0) - Number(pa?.price ?? 0);
+      if (sort === "RETURN_HIGH") return Number(pb?.dailyReturnPercentage ?? 0) - Number(pa?.dailyReturnPercentage ?? 0);
+      return 0;
+    });
+    return items;
+  }, [robots, tier, query, market, payout, sort]);
 
   return <>
-    <div className="marketplace-toolbar"><div className="marketplace-filters" role="group" aria-label="Filter robots by tier">{filters.map((item) => <button className={tier === item.value ? "marketplace-filter active" : "marketplace-filter"} key={item.value} onClick={() => setTier(item.value)} type="button">{item.label}</button>)}</div><label className="marketplace-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg><input aria-label="Search robots" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search robots..." /></label></div>
+    <div className="marketplace-toolbar">
+      <div className="marketplace-filters" role="group" aria-label="Filter robots by tier">{tierFilters.map((item) => <button className={tier === item.value ? "marketplace-filter active" : "marketplace-filter"} key={item.value} onClick={() => setTier(item.value)} type="button">{item.label}</button>)}</div>
+      <label className="marketplace-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg><input aria-label="Search robots" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search robots..." /></label>
+    </div>
+    <div className="marketplace-toolbar marketplace-toolbar-secondary">
+      <label className="marketplace-select">Market<select aria-label="Filter by market" value={market} onChange={(e) => setMarket(e.target.value)}><option value="ALL">All markets</option>{markets.map((m) => <option key={m} value={m}>{m}</option>)}</select></label>
+      <label className="marketplace-select">Earning type<select aria-label="Filter by earning type" value={payout} onChange={(e) => setPayout(e.target.value as "ALL" | "DAILY" | "COMPOUND")}><option value="ALL">All types</option><option value="DAILY">Daily payout</option><option value="COMPOUND">Compound (at expiry)</option></select></label>
+      <label className="marketplace-select">Sort<select aria-label="Sort robots" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}><option value="FEATURED">Featured</option><option value="PRICE_LOW">Price: low to high</option><option value="PRICE_HIGH">Price: high to low</option><option value="RETURN_HIGH">Daily return: high to low</option></select></label>
+    </div>
+
     {filtered.length === 0 ? <section className="market-empty marketplace-no-results"><h2>{robots.length ? "No matching robots" : "No robots are listed yet"}</h2><p>{robots.length ? "Try another category or search term." : "Published robot strategies with an active plan will appear here."}</p></section> : <section className="marketplace-robot-list" aria-label="Robot listings">{filtered.map((robot) => {
       const plan = robot.plans[0];
+      const isCompound = (plan?.payoutMode ?? "DAILY") === "COMPOUND";
       return <article className="marketplace-robot-row" key={robot.id}>
         <RobotPortrait tier={robot.tier} slug={robot.slug} imageUrl={robot.imageUrl} />
-        <div className="marketplace-robot-info"><div className="marketplace-robot-title"><h2>{robot.name}</h2><span className={`tier-tag tier-${robot.tier.toLowerCase()}`}>{robot.tier}</span></div><p>{robot.description}</p><small>{robot.robotType} · {robot.market} · {robot.riskLevel} risk</small></div>
-        <div className="marketplace-plan-fact"><strong>{plan.dailyReturnPercentage}%</strong><small>{plan.payoutMode === "COMPOUND" ? "Daily return (compound)" : "Configured daily return"}</small></div>
+        <div className="marketplace-robot-info">
+          <div className="marketplace-robot-title"><h2>{robot.name}</h2><span className={`tier-tag tier-${robot.tier.toLowerCase()}`}>{robot.tier}</span>{isCompound ? <span className="tier-tag payout-compound">COMPOUND</span> : <span className="tier-tag payout-daily">DAILY</span>}</div>
+          <p>{robot.description}</p>
+          <small>{robot.robotType} · {robot.market} · <span className={`risk-tag risk-${robot.riskLevel.toLowerCase()}`}>{robot.riskLevel} risk</span></small>
+        </div>
+        <div className="marketplace-plan-fact"><strong>{plan.dailyReturnPercentage}%</strong><small>{isCompound ? "Daily return (compound)" : "Configured daily return"}</small></div>
         <div className="marketplace-plan-fact"><strong>{plan.durationDays} Days</strong><small>Duration</small></div>
         <div className="marketplace-plan-fact"><strong>{plan.currency} {formatPrice(plan.projectedCycleEarnings)}</strong><small>Projected earnings for full cycle</small></div>
         <div className="marketplace-plan-fact marketplace-price"><strong>{plan.currency} {formatPrice(plan.price)}</strong><small>Price · {robot.plans.length} {robot.plans.length === 1 ? "plan" : "plans"}</small></div>
