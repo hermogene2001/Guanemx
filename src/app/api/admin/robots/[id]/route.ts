@@ -158,3 +158,31 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     return NextResponse.json({ error: "Robot could not be updated." }, { status: 500 });
   }
 }
+
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  if (!sameOriginRequest(request)) return NextResponse.json({ error: "Request origin could not be verified." }, { status: 403 });
+  const admin = await getCurrentUser();
+  if (!admin || admin.role !== "ADMIN") return NextResponse.json({ error: "Administrator access is required." }, { status: 403 });
+  const { id } = await params;
+  try {
+    await prisma.$transaction(async (tx) => {
+      const robot = await tx.robot.findUnique({
+        where: { id },
+        select: { id: true, name: true, _count: { select: { subscriptions: true, transactions: true, plans: true } } },
+      });
+      if (!robot) throw new Error("ROBOT_NOT_FOUND");
+      if (robot._count.subscriptions > 0 || robot._count.transactions > 0) {
+        throw new Error("ROBOT_IN_USE");
+      }
+      await tx.robotPlan.deleteMany({ where: { robotId: id } });
+      await tx.robot.delete({ where: { id } });
+      await recordAudit(tx, request, admin.id, "robot.deleted", "Robot", id, { name: robot.name });
+    });
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    if (error instanceof Error && error.message === "ROBOT_NOT_FOUND") return NextResponse.json({ error: "Robot not found." }, { status: 404 });
+    if (error instanceof Error && error.message === "ROBOT_IN_USE") return NextResponse.json({ error: "This robot cannot be deleted because it has subscriptions or transactions. Archive it instead." }, { status: 409 });
+    console.error(JSON.stringify({ event: "admin_robot_delete_failed", message: error instanceof Error ? error.message : "unknown error" }));
+    return NextResponse.json({ error: "Robot could not be deleted." }, { status: 500 });
+  }
+}
