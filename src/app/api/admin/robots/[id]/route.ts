@@ -50,6 +50,7 @@ const actionSchema = z.discriminatedUnion("action", [
     planId: z.string().min(1),
     dailyReturnPercentage: z.coerce.number().positive().max(100)
       .refine((value) => new Prisma.Decimal(String(value)).decimalPlaces() <= 2, "Daily return must have no more than two decimal places."),
+    payoutMode: z.enum(["DAILY", "COMPOUND"]).optional(),
   }),
   z.object({ action: z.literal("planStatus"), planId: z.string().min(1), status: z.enum(["ACTIVE", "INACTIVE"]) }),
 ]);
@@ -120,22 +121,25 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       if (parsed.data.action === "planReturn") {
         const plan = await tx.robotPlan.findFirst({
           where: { id: parsed.data.planId, robotId: id },
-          select: { id: true, name: true, price: true, dailyReturnPercentage: true },
+          select: { id: true, name: true, price: true, dailyReturnPercentage: true, payoutMode: true },
         });
         if (!plan) throw new Error("PLAN_NOT_FOUND");
         const newPercentage = new Prisma.Decimal(String(parsed.data.dailyReturnPercentage));
         const dailyEarning = plan.price.mul(newPercentage).div(100).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
         if (newPercentage.greaterThan(0) && dailyEarning.lessThanOrEqualTo(0)) throw new Error("DAILY_RETURN_TOO_SMALL");
+        const payoutMode = parsed.data.payoutMode ?? plan.payoutMode;
         await tx.robotPlan.update({
           where: { id: plan.id },
-          data: { dailyReturnPercentage: newPercentage },
+          data: { dailyReturnPercentage: newPercentage, payoutMode },
         });
         await recordAudit(tx, request, admin.id, "robot.plan_return_changed", "RobotPlan", plan.id, {
           robotId: id,
           from: plan.dailyReturnPercentage.toFixed(2),
           to: newPercentage.toFixed(2),
+          payoutModeFrom: plan.payoutMode,
+          payoutModeTo: payoutMode,
         });
-        return { planId: plan.id, dailyReturnPercentage: newPercentage.toFixed(2) };
+        return { planId: plan.id, dailyReturnPercentage: newPercentage.toFixed(2), payoutMode };
       }
       const changed = await tx.robotPlan.updateMany({ where: { id: parsed.data.planId, robotId: id }, data: { status: parsed.data.status } });
       if (!changed.count) throw new Error("PLAN_NOT_FOUND");
