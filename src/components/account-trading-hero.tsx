@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 export default function AccountTradingHero({ name, status }: { name: string; status: string }) {
   const first = name.split(" ")[0] || "Trader";
   return (
@@ -10,9 +12,9 @@ export default function AccountTradingHero({ name, status }: { name: string; sta
         <p>Track your balance, robots, and activity from one dashboard. Markets move — manage your plan with discipline.</p>
         <div className="account-trading-tags">
           <span className={status === "ACTIVE" ? "account-status" : "account-status pending"}><i />{status === "ACTIVE" ? "Account active" : "Verification pending"}</span>
-          <span className="account-trading-tag">Robots</span>
-          <span className="account-trading-tag">Wallet</span>
-          <span className="account-trading-tag">Activity</span>
+          <Link className="account-trading-tag" href="/robots">Robots</Link>
+          <Link className="account-trading-tag" href="/account/wallet">Wallet</Link>
+          <Link className="account-trading-tag" href="/account/transactions">Activity</Link>
         </div>
       </div>
       <div className="account-trading-visual" aria-hidden="true">

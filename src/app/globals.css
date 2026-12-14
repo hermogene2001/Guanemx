@@ -562,7 +562,7 @@ body{background:var(--paper);color:var(--ink)}
 .account-trading-copy h2{margin:10px 0 10px;font-size:28px;letter-spacing:-.8px;line-height:1.15}
 .account-trading-copy p{margin:0;color:var(--muted);font-size:12px;line-height:1.75;max-width:420px}
 .account-trading-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.account-trading-tag{display:inline-flex;align-items:center;padding:8px 11px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--muted);font-size:10px;font-weight:700}
+.account-trading-tag{display:inline-flex;align-items:center;padding:8px 11px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--muted);font-size:10px;font-weight:700}.account-trading-tag:hover{border-color:var(--primary);color:var(--ink);background:color-mix(in srgb,var(--primary) 10%,var(--card))}
 .account-trading-visual{min-width:0}
 .trading-chart{border:1px solid color-mix(in srgb,#1dbdff 25%,var(--line));border-radius:12px;background:linear-gradient(180deg,#071a2d 0%,#041222 100%);padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .trading-chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
