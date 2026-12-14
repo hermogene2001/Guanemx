@@ -556,3 +556,37 @@ body{background:var(--paper);color:var(--ink)}
 }
 
 @media(max-width:420px){.mobile-menu-toggle-label{display:none}.mobile-menu-toggle{padding:8px}}
+
+/* Account trading hero */
+.account-trading-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center;margin:0 0 30px;padding:22px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 10%,var(--card)) 0%,var(--card) 45%,color-mix(in srgb,#1dbdff 8%,var(--card)) 100%);overflow:hidden}
+.account-trading-copy h2{margin:10px 0 10px;font-size:28px;letter-spacing:-.8px;line-height:1.15}
+.account-trading-copy p{margin:0;color:var(--muted);font-size:12px;line-height:1.75;max-width:420px}
+.account-trading-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.account-trading-tag{display:inline-flex;align-items:center;padding:8px 11px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--muted);font-size:10px;font-weight:700}
+.account-trading-visual{min-width:0}
+.trading-chart{border:1px solid color-mix(in srgb,#1dbdff 25%,var(--line));border-radius:12px;background:linear-gradient(180deg,#071a2d 0%,#041222 100%);padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.trading-chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.trading-pair{font-size:10px;font-weight:800;letter-spacing:1px;color:#cfeaff}
+.trading-live{display:inline-flex;align-items:center;gap:7px;font-size:9px;font-weight:800;color:#48e6a0}
+.trading-live i{width:7px;height:7px;border-radius:50%;background:#48e6a0;box-shadow:0 0 0 4px rgba(72,230,160,.12);animation:tradePulse 1.6s ease-in-out infinite}
+.trading-chart-svg{display:block;width:100%;height:220px}
+.trading-grid line{stroke:#1a3a57;stroke-width:1}
+.trading-candles .candle line{stroke-width:1}
+.trading-candles .candle.up line,.trading-candles .candle.up rect{fill:#2fd39a;stroke:#2fd39a}
+.trading-candles .candle.down line,.trading-candles .candle.down rect{fill:#ff7a7a;stroke:#ff7a7a}
+.trading-candles .candle{transform-box:fill-box;transform-origin:center;animation:candleBob 2.8s ease-in-out infinite alternate}
+.trading-line{stroke-dasharray:900;stroke-dashoffset:900;animation:drawLine 2.8s ease forwards}
+.trading-area{opacity:0;animation:fadeArea 1s ease 1.2s forwards}
+.trading-dot{animation:dotFloat 2.8s ease-in-out infinite alternate}
+.trading-pulse{opacity:.35;transform-box:fill-box;transform-origin:center;animation:pulseDot 1.8s ease-out infinite}
+.trading-ticker{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:10px;color:#9fc5df}
+.trading-ticker .up{color:#48e6a0;font-weight:800}
+.trading-ticker .muted{color:#7ea7c4}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+@keyframes fadeArea{to{opacity:1}}
+@keyframes tradePulse{0%,100%{box-shadow:0 0 0 4px rgba(72,230,160,.12)}50%{box-shadow:0 0 0 8px rgba(72,230,160,.05)}}
+@keyframes pulseDot{0%{transform:scale(.8);opacity:.45}100%{transform:scale(2.2);opacity:0}}
+@keyframes candleBob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+@keyframes dotFloat{from{transform:translate(0,0)}to{transform:translate(-8px,4px)}}
+@media(max-width:900px){.account-trading-hero{grid-template-columns:1fr}.account-trading-copy p{max-width:none}}
+@media(max-width:620px){.account-trading-hero{padding:16px;margin-bottom:22px}.account-trading-copy h2{font-size:24px}.trading-chart-svg{height:180px}}

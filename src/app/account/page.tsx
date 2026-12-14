@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import AccountFrame from "@/components/account-frame";
 import { accountServices } from "@/components/account-navigation";
+import AccountTradingHero from "@/components/account-trading-hero";
 
 export const dynamic = "force-dynamic";
 
@@ -39,23 +40,7 @@ export default async function AccountPage() {
 
   return (
     <AccountFrame user={user} activeHref="/account">
-      <header className="account-header">
-        <div>
-          <span className="label">ACCOUNT OVERVIEW</span>
-          <h1>Welcome, {user.name.split(" ")[0]}</h1>
-          <p>Your GuanemX services and account activity in one place.</p>
-        </div>
-        <span className={user.status === "ACTIVE" ? "account-status" : "account-status pending"}>
-          <i />
-          {user.status === "ACTIVE" ? "Account active" : "Verification pending"}
-        </span>
-      </header>
-      <section className="account-notice">
-        <span>i</span>
-        <p>
-          Wallet, robot subscriptions, manual recharge, payout setup, withdrawals, transactions, profile, security, and community are available. Robot plans debit Main Balance and do not promise trading returns. Live market data still requires a provider.
-        </p>
-      </section>
+      <AccountTradingHero name={user.name} status={user.status} />
       <div className="account-section-heading">
         <div>
           <span className="label">SERVICES</span>
