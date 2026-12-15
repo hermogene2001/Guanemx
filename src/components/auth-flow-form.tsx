@@ -55,7 +55,7 @@ export default function AuthFlowForm({ mode, token = "", sent = false }: { mode:
   if ((mode === "reset") && !token) return <div className="auth-flow-message"><p>This password reset link is missing or invalid.</p><Link href="/forgot-password">Request another link</Link></div>;
 
   return <form className="auth-form" onSubmit={submit}>
-    {mode === "verify" && <label className="auth-field">Verification code<input type="text" name="token" value={verificationCode} onChange={(e) => setVerificationCode(e.target.value)} autoComplete="one-time-code" required /><small>Paste the code from your email, or open the verification link.</small></label>}
+    {mode === "verify" && <label className="auth-field">Verification code<input type="text" name="token" inputMode="numeric" maxLength={512} placeholder="12-digit code" value={verificationCode} onChange={(e) => { const v = e.target.value.trim(); setVerificationCode(/^\d+$/.test(v) ? v.slice(0, 12) : e.target.value.trim()); }} autoComplete="one-time-code" required /><small>Enter the 12-digit code from your email, or open the verification link.</small></label>}
     {mode === "verify" && verificationCode.trim() && <div className="finance-actions"><button type="button" className="button button-quiet" onClick={() => void copyCode()}>{copied ? "Copied" : "Copy verification code"}</button></div>}
     {(mode === "forgot" || mode === "resend") && <label className="auth-field">Email address<input type="email" name="email" autoComplete="email" maxLength={254} required /></label>}
     {mode === "reset" && <label className="auth-field">New password

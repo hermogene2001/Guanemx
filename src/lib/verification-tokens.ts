@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomInt } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
@@ -7,6 +7,12 @@ export const RESET_PASSWORD_TTL_MS = 60 * 60 * 1000;
 
 export function hashVerificationToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
+}
+
+function generateVerificationCode(length = 12) {
+  let code = "";
+  for (let i = 0; i < length; i += 1) code += String(randomInt(0, 10));
+  return code;
 }
 
 /**
@@ -22,7 +28,7 @@ export async function createVerificationToken(
   ttlMs = VERIFY_EMAIL_TTL_MS,
 ) {
   await tx.verificationToken.deleteMany({ where: { userId, purpose } });
-  const token = randomBytes(32).toString("base64url");
+  const token = purpose === "verify-email" ? generateVerificationCode(12) : randomBytes(32).toString("base64url");
   await tx.verificationToken.create({
     data: {
       userId,
