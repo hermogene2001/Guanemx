@@ -70,6 +70,28 @@ export default function UserManagementPanel({ currentUserId }: { currentUserId: 
     }
   }
 
+  async function remove(user: ManagedUser) {
+    if (user.id === currentUserId) return;
+    if (!window.confirm(`Delete ${user.email}? This cannot be undone. Users with account activity must be suspended instead.`)) return;
+    setBusyId(user.id);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch(`/api/admin/users/${encodeURIComponent(user.id)}`, { method: "DELETE" });
+      const result = await response.json() as { ok?: boolean; error?: string };
+      if (!response.ok || !result.ok) {
+        setError(result.error ?? "User could not be deleted.");
+        return;
+      }
+      setUsers((current) => current.filter((item) => item.id !== user.id));
+      setNotice(`Deleted ${user.email}.`);
+    } catch (deleteError) {
+      setError(deleteError instanceof Error ? deleteError.message : "Unable to reach GuanemX. Try again.");
+    } finally {
+      setBusyId("");
+    }
+  }
+
   return <section className="finance-card">
     <span className="label">REGISTERED ACCOUNTS</span>
     <h2>Manage users</h2>
@@ -88,7 +110,10 @@ export default function UserManagementPanel({ currentUserId }: { currentUserId: 
           <td><select aria-label={`Role for ${user.email}`} form={formId} name="role" defaultValue={user.role} disabled={user.id === currentUserId}><option value="USER">User</option><option value="AGENT">Agent</option><option value="ADMIN">Admin</option></select></td>
           <td><select aria-label={`Status for ${user.email}`} form={formId} name="status" defaultValue={user.status} disabled={user.id === currentUserId}><option value="ACTIVE">Active</option><option value="PENDING_VERIFICATION">Pending verification</option><option value="SUSPENDED">Suspended</option></select></td>
           <td><input aria-label={`New password for ${user.email}`} form={formId} name="password" type="password" autoComplete="new-password" minLength={12} maxLength={72} placeholder="Leave blank to keep" /></td>
-          <td><button className="button button-quiet" form={formId} disabled={busyId === user.id}>{busyId === user.id ? "Saving…" : "Save changes"}</button></td>
+          <td className="admin-actions">
+            <button className="button button-quiet" form={formId} disabled={busyId === user.id}>{busyId === user.id ? "Saving…" : "Save changes"}</button>
+            {user.role !== "ADMIN" && user.id !== currentUserId && <button type="button" className="button button-quiet" disabled={busyId === user.id} onClick={() => void remove(user)}>Delete</button>}
+          </td>
         </tr>;
       })}</tbody>
     </table></div>}
