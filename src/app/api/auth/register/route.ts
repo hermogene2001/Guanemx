@@ -49,12 +49,12 @@ export async function POST(request: NextRequest) {
       await sendMail({
         to: email,
         subject: "Verify your GuanemX email",
-        text: `Welcome to GuanemX! Verify your email to activate your account:\n\n${verificationLink("verify-email", result)}\n\nThis link is valid for 24 hours.`,
+        text: `Welcome to GuanemX! Verify your email to activate your account.\n\nVerification code:\n${result}\n\nOr use this link:\n${verificationLink("verify-email", result)}\n\nThis code/link is valid for 24 hours.`,
       });
     } catch (error) {
       console.error(JSON.stringify({ event: "verification_email_delivery_failed", message: error instanceof Error ? error.message : "unknown error" }));
     }
-    return NextResponse.json({ user: { name, email }, next: "/verify-email?sent=1" }, { status: 201 });
+    return NextResponse.json({ user: { name, email }, next: `/verify-email?sent=1&code=${encodeURIComponent(result)}`, verificationCode: result }, { status: 201 });
   } catch (error) {
     if (error instanceof Error && error.message === "INVALID_INVITATION_CODE") return NextResponse.json({ error: "That invitation code is not valid." }, { status: 400 });
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {

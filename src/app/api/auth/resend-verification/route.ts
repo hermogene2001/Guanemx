@@ -22,14 +22,16 @@ export async function POST(request: NextRequest) {
   if (!ipAllowed || !emailAllowed) return NextResponse.json({ error: "Too many verification requests. Try again later." }, { status: 429 });
 
   const user = await prisma.user.findUnique({ where: { email }, select: { id: true, status: true } });
+  let verificationCode: string | undefined;
   if (user?.status === UserStatus.PENDING_VERIFICATION) {
     const token = await prisma.$transaction((tx) => createVerificationToken(tx, user.id, "verify-email", VERIFY_EMAIL_TTL_MS));
+    verificationCode = token;
     try {
-      await sendMail({ to: email, subject: "Verify your GuanemX email", text: `Verify your GuanemX email using this link:\n\n${verificationLink("verify-email", token)}\n\nThis link is valid for 24 hours.` });
+      await sendMail({ to: email, subject: "Verify your GuanemX email", text: `Verify your GuanemX email.\n\nVerification code:\n${token}\n\nOr use this link:\n${verificationLink("verify-email", token)}\n\nThis code/link is valid for 24 hours.` });
     } catch (error) {
       console.error(JSON.stringify({ event: "verification_email_delivery_failed", message: error instanceof Error ? error.message : "unknown error" }));
       return NextResponse.json({ error: "Email delivery is unavailable. Try again later or contact support." }, { status: 503 });
     }
   }
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, ...(verificationCode ? { verificationCode } : {}) });
 }
