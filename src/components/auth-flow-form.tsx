@@ -11,11 +11,10 @@ export default function AuthFlowForm({ mode, token = "", sent = false }: { mode:
   const [notice, setNotice] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [verificationCode, setVerificationCode] = useState(token);
-  const [issuedCode, setIssuedCode] = useState("");
   const [copied, setCopied] = useState(false);
 
   async function copyCode() {
-    const code = issuedCode || verificationCode;
+    const code = verificationCode.trim();
     if (!code) return;
     try {
       await navigator.clipboard.writeText(code);
@@ -39,13 +38,12 @@ export default function AuthFlowForm({ mode, token = "", sent = false }: { mode:
       : { email: String(form.get("email") ?? "") };
     try {
       const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      const result = await response.json() as { error?: string; verificationCode?: string };
+      const result = await response.json() as { error?: string };
       if (!response.ok) {
         setError(result.error ?? "This request could not be completed.");
         return;
       }
-      if (result.verificationCode) setIssuedCode(result.verificationCode);
-      setNotice(mode === "verify" ? "Your email is verified. You can now sign in." : mode === "reset" ? "Your password has been updated. You can sign in with the new password." : mode === "resend" ? "If this address needs verification, a new code/link will be sent." : "If that email belongs to an account, a password reset link will be sent.");
+      setNotice(mode === "verify" ? "Your email is verified. You can now sign in." : mode === "reset" ? "Your password has been updated. You can sign in with the new password." : mode === "resend" ? "If this address needs verification, a new code/link will be sent to your email." : "If that email belongs to an account, a password reset link will be sent.");
     } catch {
       setError("Unable to reach GuanemX. Check your connection and try again.");
     } finally {
@@ -58,7 +56,7 @@ export default function AuthFlowForm({ mode, token = "", sent = false }: { mode:
 
   return <form className="auth-form" onSubmit={submit}>
     {mode === "verify" && <label className="auth-field">Verification code<input type="text" name="token" value={verificationCode} onChange={(e) => setVerificationCode(e.target.value)} autoComplete="one-time-code" required /><small>Paste the code from your email, or open the verification link.</small></label>}
-    {mode === "verify" && (issuedCode || verificationCode) && <div className="finance-actions"><button type="button" className="button button-quiet" onClick={() => void copyCode()}>{copied ? "Copied" : "Copy verification code"}</button></div>}
+    {mode === "verify" && verificationCode.trim() && <div className="finance-actions"><button type="button" className="button button-quiet" onClick={() => void copyCode()}>{copied ? "Copied" : "Copy verification code"}</button></div>}
     {(mode === "forgot" || mode === "resend") && <label className="auth-field">Email address<input type="email" name="email" autoComplete="email" maxLength={254} required /></label>}
     {mode === "reset" && <label className="auth-field">New password
       <div className="password-input-wrap">
@@ -70,7 +68,7 @@ export default function AuthFlowForm({ mode, token = "", sent = false }: { mode:
       <small>Use 12 to 72 characters.</small>
     </label>}
     {error && <p className="auth-error" role="alert">{error}</p>}
-    {notice && <p className="finance-success" role="status">{notice} {issuedCode && <> Verification code: <code>{issuedCode}</code></>} <Link href="/login">Sign in</Link></p>}
+    {notice && <p className="finance-success" role="status">{notice} <Link href="/login">Sign in</Link></p>}
     {!notice && <button className="button auth-submit" disabled={busy}>{busy ? "Please wait…" : mode === "verify" ? "Verify email" : mode === "reset" ? "Save new password" : mode === "resend" ? "Resend verification code/link" : "Send reset link"}</button>}
     {mode === "forgot" && <div className="auth-switch"><Link href="/login">Back to sign in</Link></div>}
   </form>;
