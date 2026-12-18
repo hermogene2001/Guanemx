@@ -1,2 +1,2 @@
-ALTER TABLE " crypto_wallets\
-ADD COLUMN \logoUrl\ VARCHAR(500);
+ALTER TABLE "crypto_wallets"
+ADD COLUMN IF NOT EXISTS "logoUrl" VARCHAR(500);
