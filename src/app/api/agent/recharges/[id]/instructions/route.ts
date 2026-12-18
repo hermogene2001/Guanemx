@@ -28,7 +28,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       if (parsed.data.applyToAll) {
         await tx.user.update({ where: { id: sender.id }, data: { rechargeInstructionsTemplate: parsed.data.instructions } });
         await tx.rechargeRequest.updateMany({
-          where: { assignedAgentId: sender.id, status: "PENDING" },
+          where: { assignedAgentId: sender.id, status: "PENDING", paymentMethod: { not: "CRYPTO" } },
           data: { paymentInstructions: parsed.data.instructions, instructionsSentAt: sentAt, instructionsSenderId: sender.id },
         });
       } else {

@@ -89,7 +89,7 @@ export async function POST(request: NextRequest) {
     const agentId = agents[randomInt(agents.length)].id;
     const result = await prisma.$transaction(async (tx) => {
       const agent = await tx.user.findUnique({ where: { id: agentId }, select: { rechargeInstructionsTemplate: true } });
-      const instructions = agent?.rechargeInstructionsTemplate ?? null;
+      const instructions = parsed.data.paymentMethod === "CRYPTO" ? null : (agent?.rechargeInstructionsTemplate ?? null);
       const instructionsSentAt = instructions ? new Date() : null;
       const recharge = await tx.rechargeRequest.create({ data: {
         userId: user.id, assignedAgentId: agentId, amount: new Prisma.Decimal(parsed.data.amount), currency: CURRENCY, idempotencyKey,
