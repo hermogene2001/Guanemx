@@ -62,6 +62,10 @@ export default function RechargePanel({ userId, rate, minimumAmount }: { userId:
   function walletLogo(wallet?: CryptoWallet | null) {
     return wallet?.logoImageUrl || wallet?.logoUrl || null;
   }
+  function isMismatchedCryptoInstructions(item?: Recharge | null) {
+    if (!item || item.paymentMethod !== "CRYPTO" || !item.paymentInstructions) return false;
+    return /(\*182|\bdial\b|mobile money|\bpwc\b|\bmomo\b|\bussd\b)/i.test(item.paymentInstructions);
+  }
   const selectedEcash = ECASH_OPTIONS.find((option) => option.key === selectedEcashKey);
   const paymentTitle = paymentMethod === "BANK_TRANSFER" ? "Bank transfer" : paymentMethod === "AGENT" ? "Agent-assisted transfer" : paymentMethod === "CRYPTO" ? selectedCrypto?.name ?? "Cryptocurrency" : paymentMethod === "ECASH" ? selectedEcash?.name ?? "E-Cash" : paymentMethod === "CARD" ? "Visa / Mastercard" : "Mobile Money";
   const activeIsMtn = activeRequest?.paymentMethod === "ECASH" && activeRequest.cryptoName?.includes("MTN Mobile Money");
@@ -234,11 +238,11 @@ export default function RechargePanel({ userId, rate, minimumAmount }: { userId:
               <div className="crypto-address-card"><div className="crypto-qr-code"><QRCodeSVG value={activeRequest.cryptoAddress} size={176} level="M" includeMargin title="Scan to copy the crypto wallet address" /></div><div className="crypto-address-details"><code>{activeRequest.cryptoAddress}</code><button type="button" className="mtn-copy-button" onClick={() => void copyValue(activeRequest.cryptoAddress!, `address-${activeRequest.id}`)}>{copiedKey === `address-${activeRequest.id}` ? "Copied" : "Copy address"}</button></div></div>
               <small>Confirm the token amount with your agent before sending.</small>
             </div>}
-            {activeRequest?.paymentInstructions ? <div className="mtn-client-instructions">
+            {activeRequest?.paymentInstructions && !isMismatchedCryptoInstructions(activeRequest) ? <div className="mtn-client-instructions">
               <div className="mtn-copy-row"><div><strong>{activeRequest.paymentMethod === "CRYPTO" ? "Crypto payment instructions" : "Payment instructions / code"}</strong><small>{activeRequest.instructionsSender ? `From ${activeRequest.instructionsSender.name} · ${activeRequest.instructionsSender.role.toLowerCase()}` : "From your payment team"}{activeRequest.instructionsSentAt ? ` · ${new Date(activeRequest.instructionsSentAt).toLocaleString()}` : ""}</small></div><button type="button" className="mtn-copy-button" onClick={() => void copyValue(activeRequest.paymentInstructions!, `instructions-${activeRequest.id}`)}>{copiedKey === `instructions-${activeRequest.id}` ? "Copied" : "Copy"}</button></div>
               <p>{activeRequest.paymentInstructions}</p>
               <small>{activeRequest.paymentMethod === "CRYPTO" ? "Send the exact crypto amount on the specified network, then upload your payment screenshot/proof below and wait for verification." : "Follow these instructions, then wait for your agent to verify the payment."}</small>
-            </div> : <div className="mtn-processing-note"><strong>Instructions will appear here</strong><p>{activeRequest?.paymentMethod === "CRYPTO" ? "Your assigned agent or an admin will confirm the crypto amount, wallet/network, and payment steps here. Do not transfer before they confirm." : "Your assigned agent or an admin will post the payment details in this box. This page checks for updates automatically. Do not send money until the instructions appear."}</p></div>}
+            </div> : <div className="mtn-processing-note"><strong>{isMismatchedCryptoInstructions(activeRequest) ? "Crypto instructions needed" : "Instructions will appear here"}</strong><p>{activeRequest?.paymentMethod === "CRYPTO" ? (isMismatchedCryptoInstructions(activeRequest) ? "The previous message was not valid for this crypto deposit. Wait for your agent/admin to send crypto-specific instructions (exact crypto amount, wallet address, and network). Do not send funds based on MoMo/USSD instructions." : "Your assigned agent or an admin will confirm the crypto amount, wallet/network, and payment steps here. Do not transfer before they confirm.") : "Your assigned agent or an admin will post the payment details in this box. This page checks for updates automatically. Do not send money until the instructions appear."}</p></div>}
             {error && <p className="auth-error" role="alert">{error}</p>}
             <button className="button button-quiet" type="button" onClick={() => void load()}>Refresh status</button>
             {activeRequest?.status === "PENDING" && <button className="mtn-cancel-button" type="button" disabled={busy} onClick={() => void cancelActiveRequest()}>{busy ? "Cancelling…" : "Cancel deposit request"}</button>}
@@ -305,8 +309,8 @@ export default function RechargePanel({ userId, rate, minimumAmount }: { userId:
         {items.length === 0 ? <p className="finance-empty">No deposit requests yet.</p> : <div className="finance-list">{items.map((item) => <article className="finance-row" key={item.id}>
           <div><strong>{formatMoney(item.amount, item.currency)}</strong>{item.currency === "USD" && hasRate && <small>≈ {formatRwf(usdToRwf(item.amount, rate))}</small>}<small>{new Date(item.createdAt).toLocaleString()}</small><small>{rechargeMethodLabel(item)}</small></div>
           <div><span className={`finance-status ${item.status.toLowerCase()}`}>{item.status.toLowerCase()}</span><small>Agent: {item.agent.name}{item.agent.phone ? ` · ${item.agent.phone}` : ""}</small></div>
-          {item.status === "PENDING" && item.paymentInstructions && <p className="finance-instruction">Payment instructions: {item.paymentInstructions}</p>}
-          {item.status === "PENDING" && !item.paymentInstructions && <p className="finance-instruction">Waiting for payment instructions from your agent or admin. Do not send funds yet.</p>}
+          {item.status === "PENDING" && item.paymentInstructions && !isMismatchedCryptoInstructions(item) && <p className="finance-instruction">Payment instructions: {item.paymentInstructions}</p>}
+          {item.status === "PENDING" && (!item.paymentInstructions || isMismatchedCryptoInstructions(item)) && <p className="finance-instruction">{isMismatchedCryptoInstructions(item) ? "Crypto instructions needed: the previous message was MoMo/USSD and is not valid for this crypto deposit. Wait for crypto-specific instructions." : "Waiting for payment instructions from your agent or admin. Do not send funds yet."}</p>}
           {item.status === "PENDING" && item.paymentMethod === "CRYPTO" && item.cryptoAddress && <p className="finance-instruction">Destination: <strong>{item.cryptoAddress}</strong> · {item.cryptoNetwork}. Confirm the token amount before sending.</p>}
         </article>)}</div>}
       </section>
