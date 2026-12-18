@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-type CryptoWallet = { id: string; name: string; network: string; address: string; enabled: boolean };
-const blank = { name: "", network: "", address: "", enabled: true };
+type CryptoWallet = { id: string; name: string; network: string; address: string; logoUrl?: string | null; enabled: boolean };
+const blank = { name: "", network: "", address: "", logoUrl: "", enabled: true };
 
 export default function CryptoWalletSettingsPanel() {
   const [wallets, setWallets] = useState<CryptoWallet[]>([]);
@@ -48,15 +48,16 @@ export default function CryptoWalletSettingsPanel() {
 
   return <section className="finance-card crypto-wallet-admin">
     <span className="label">CRYPTO DEPOSITS</span><h2>Wallet destinations</h2>
-    <p>Add the wallet addresses clients can choose when making a crypto deposit. Only enabled wallets appear on the deposit page. Existing requests keep the address selected when they were created.</p>
+    <p>Add the wallet addresses clients can choose when making a crypto deposit. You can also add a logo URL for the cryptocurrency (logo is shown based on the currency name). Only enabled wallets appear on the deposit page. Existing requests keep the address selected when they were created.</p>
     <form className="finance-form" onSubmit={save}>
-      <label className="auth-field">Currency<input maxLength={40} placeholder="Tether (USDT)" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required /></label>
+      <label className="auth-field">Currency / crypto name<input maxLength={40} placeholder="Tether (USDT)" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required /></label>
       <label className="auth-field">Network<input maxLength={60} placeholder="TRON (TRC20)" value={form.network} onChange={(event) => setForm({ ...form, network: event.target.value })} required /></label>
       <label className="auth-field">Wallet address<input maxLength={200} autoComplete="off" placeholder="Paste the receiving wallet address" value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} required /></label>
+      <label className="auth-field">Logo URL (optional)<input type="url" maxLength={500} placeholder="https://.../usdt-logo.png" value={form.logoUrl} onChange={(event) => setForm({ ...form, logoUrl: event.target.value })} /><small>Paste an image URL for this cryptocurrency logo.</small></label>
       {editing && <label className="crypto-wallet-enabled"><input type="checkbox" checked={form.enabled} onChange={(event) => setForm({ ...form, enabled: event.target.checked })} /> Show this wallet to clients</label>}
       {error && <p className="auth-error" role="alert">{error}</p>}{notice && <p className="finance-success" role="status">{notice}</p>}
       <div className="acts"><button className="button" disabled={busy}>{busy ? "Saving…" : editing ? "Update wallet" : "Add wallet"}</button>{editing && <button className="button button-quiet" type="button" onClick={() => { setEditing(null); setForm(blank); }}>Cancel</button>}</div>
     </form>
-    <div className="finance-list crypto-wallet-list">{wallets.length === 0 ? <p className="finance-empty">No crypto wallets configured yet.</p> : wallets.map((wallet) => <article className="crypto-wallet-row" key={wallet.id}><div><strong>{wallet.name} · {wallet.network}</strong><code>{wallet.address}</code><small>{wallet.enabled ? "Visible to clients" : "Disabled"}</small></div><div className="acts"><button className="button button-quiet" type="button" disabled={busy} onClick={() => { setEditing(wallet.id); setForm({ name: wallet.name, network: wallet.network, address: wallet.address, enabled: wallet.enabled }); }}>Edit</button><button className="button button-quiet" type="button" disabled={busy} onClick={() => void remove(wallet)}>Remove</button></div></article>)}</div>
+    <div className="finance-list crypto-wallet-list">{wallets.length === 0 ? <p className="finance-empty">No crypto wallets configured yet.</p> : wallets.map((wallet) => <article className="crypto-wallet-row" key={wallet.id}><div className="crypto-wallet-row-main">{wallet.logoUrl ? <img src={wallet.logoUrl} alt={`${wallet.name} logo`} className="crypto-wallet-logo" loading="lazy" /> : <span className="crypto-wallet-logo-fallback" aria-hidden="true">₿</span>}<div><strong>{wallet.name} · {wallet.network}</strong><code>{wallet.address}</code><small>{wallet.enabled ? "Visible to clients" : "Disabled"}</small></div></div><div className="acts"><button className="button button-quiet" type="button" disabled={busy} onClick={() => { setEditing(wallet.id); setForm({ name: wallet.name, network: wallet.network, address: wallet.address, logoUrl: wallet.logoUrl ?? "", enabled: wallet.enabled }); }}>Edit</button><button className="button button-quiet" type="button" disabled={busy} onClick={() => void remove(wallet)}>Remove</button></div></article>)}</div>
   </section>;
 }

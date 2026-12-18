@@ -6,10 +6,10 @@ import { encryptPayoutAccountNumber, recordAudit } from "@/lib/finance";
 import { prisma } from "@/lib/prisma";
 
 const payoutSchema = z.object({
-  category: z.enum(["BANK", "MOBILE_MONEY"]),
+  category: z.enum(["BANK", "MOBILE_MONEY", "CRYPTO"]),
   provider: z.string().trim().min(2).max(80),
   accountHolder: z.string().trim().min(2).max(120),
-  accountNumber: z.string().trim().min(4).max(34).regex(/^[a-zA-Z0-9 -]+$/),
+  accountNumber: z.string().trim().min(4).max(200).regex(/^[a-zA-Z0-9:._-]+$/),
 });
 
 export async function GET() {
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "Enter a valid provider, account-holder name, and account number." }, { status: 400 });
 
   try {
-    const accountNumber = parsed.data.accountNumber.replace(/[ -]/g, "");
+    const accountNumber = parsed.data.category === "CRYPTO" ? parsed.data.accountNumber.trim() : parsed.data.accountNumber.replace(/[ -]/g, "");
     const encrypted = encryptPayoutAccountNumber(accountNumber);
     const destination = await prisma.$transaction(async (tx) => {
       const hasDefault = await tx.payoutDestination.findFirst({ where: { userId: user.id }, select: { id: true } });

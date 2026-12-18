@@ -11,6 +11,7 @@ const walletSchema = z.object({
   name: z.string().trim().min(2).max(40),
   network: z.string().trim().min(2).max(60),
   address: z.string().trim().min(8).max(200),
+  logoUrl: z.string().trim().url().max(500).optional().or(z.literal("")),
   enabled: z.boolean().default(true),
 });
 
@@ -56,6 +57,7 @@ export async function POST(request: NextRequest) {
         name: parsed.data.name,
         network: parsed.data.network,
         address: parsed.data.address,
+        logoUrl: parsed.data.logoUrl || null,
         enabled: parsed.data.enabled,
         updatedAt: new Date(),
       },

@@ -29,12 +29,12 @@ export async function GET() {
       instructionsSender: { select: { name: true, role: true } }, transaction: { select: { reference: true } },
     },
   });
-  let cryptoWallets: Array<{ id: string; name: string; network: string; address: string }> = [];
+  let cryptoWallets: Array<{ id: string; name: string; network: string; address: string; logoUrl: string | null }> = [];
   try {
     cryptoWallets = await prisma.cryptoWallet.findMany({
       where: { enabled: true },
       orderBy: [{ name: "asc" }, { network: "asc" }],
-      select: { id: true, name: true, network: true, address: true },
+      select: { id: true, name: true, network: true, address: true, logoUrl: true },
     });
   } catch {
     cryptoWallets = [];

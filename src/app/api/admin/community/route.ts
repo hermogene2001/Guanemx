@@ -5,6 +5,7 @@ import { recordAudit } from "@/lib/finance";
 import { prisma } from "@/lib/prisma";
 
 const actionSchema = z.object({ messageId: z.string().min(1), action: z.enum(["remove", "restore", "dismiss"]) });
+const clearSchema = z.object({ action: z.literal("clear_all"), confirm: z.literal("CLEAR") });
 
 export async function GET() {
   const admin = await getCurrentUser();
@@ -35,4 +36,22 @@ export async function PATCH(request: NextRequest) {
     await recordAudit(tx, request, admin.id, `community.message_${action}`, "CommunityMessage", messageId);
   });
   return NextResponse.json({ ok: true });
+}
+
+export async function DELETE(request: NextRequest) {
+  if (!sameOriginRequest(request)) return NextResponse.json({ error: "Request origin could not be verified." }, { status: 403 });
+  const admin = await getCurrentUser();
+  if (!admin || admin.role !== "ADMIN") return NextResponse.json({ error: "Administrator access is required." }, { status: 403 });
+  let body: unknown;
+  try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request body." }, { status: 400 }); }
+  const parsed = clearSchema.safeParse(body);
+  if (!parsed.success) return NextResponse.json({ error: "Confirmation is required to clear the community chat." }, { status: 400 });
+  const room = await prisma.communityRoom.findUnique({ where: { name: "General" }, select: { id: true } });
+  const deleted = room ? await prisma.$transaction(async (tx) => {
+    const count = await tx.communityMessage.count({ where: { roomId: room.id } });
+    await tx.communityMessage.deleteMany({ where: { roomId: room.id } });
+    await recordAudit(tx, request, admin.id, "community.chat_cleared", "CommunityRoom", room.id, { deletedCount: count });
+    return count;
+  }) : 0;
+  return NextResponse.json({ ok: true, deletedCount: deleted });
 }

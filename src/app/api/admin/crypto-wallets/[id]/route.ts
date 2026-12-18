@@ -9,6 +9,7 @@ const walletSchema = z.object({
   name: z.string().trim().min(2).max(40),
   network: z.string().trim().min(2).max(60),
   address: z.string().trim().min(8).max(200),
+  logoUrl: z.string().trim().url().max(500).optional().or(z.literal("")),
   enabled: z.boolean(),
 });
 
@@ -34,7 +35,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
   const { id } = await params;
   try {
-    const wallet = await prisma.cryptoWallet.update({ where: { id }, data: parsed.data });
+    const wallet = await prisma.cryptoWallet.update({ where: { id }, data: { ...parsed.data, logoUrl: parsed.data.logoUrl || null } });
     await recordAudit(prisma, request, admin.id, "crypto_wallet.updated", "CryptoWallet", id, {
       name: wallet.name,
       network: wallet.network,
