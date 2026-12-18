@@ -6,7 +6,7 @@ import { formatMoney, formatRwf, formatUsd, usdToRwf } from "@/lib/money";
 import RechargeChatPanel from "@/components/recharge-chat-panel";
 import { QRCodeSVG } from "qrcode.react";
 
-type CryptoWallet = { id: string; name: string; network: string; address: string };
+type CryptoWallet = { id: string; name: string; network: string; address: string; logoUrl?: string | null; logoImageUrl?: string | null };
 type Recharge = { id: string; amount: string; currency: string; status: string; createdAt: string; reviewedAt: string | null; paymentInstructions: string | null; instructionsSentAt: string | null; instructionsSender: { name: string; role: string } | null; proofContentType: string | null; proofFileName: string | null; proofUploadedAt: string | null; agent: { name: string; phone: string | null }; reference: string | null; paymentMethod: string; cryptoName: string | null; cryptoNetwork: string | null; cryptoAddress: string | null };
 type PaymentScreen = "methods" | "details" | "processing" | "success" | "cancelled";
 
@@ -55,6 +55,13 @@ export default function RechargePanel({ userId, rate, minimumAmount }: { userId:
   const activeRequest = items.find((item) => item.id === activeRequestId);
   const isMtnSelected = paymentMethod === "ECASH" && selectedEcashKey === "MTN_MOMO";
   const selectedCrypto = CRYPTO_OPTIONS.find((option) => option.key === selectedCryptoKey);
+  function walletForCryptoOption(opt: { name: string; network: string }) {
+    return wallets.find((item) => item.network.toUpperCase() === opt.network.toUpperCase())
+      ?? wallets.find((item) => item.name.toUpperCase().includes(opt.name.split(" ")[0].toUpperCase()));
+  }
+  function walletLogo(wallet?: CryptoWallet | null) {
+    return wallet?.logoImageUrl || wallet?.logoUrl || null;
+  }
   const selectedEcash = ECASH_OPTIONS.find((option) => option.key === selectedEcashKey);
   const paymentTitle = paymentMethod === "BANK_TRANSFER" ? "Bank transfer" : paymentMethod === "AGENT" ? "Agent-assisted transfer" : paymentMethod === "CRYPTO" ? selectedCrypto?.name ?? "Cryptocurrency" : paymentMethod === "ECASH" ? selectedEcash?.name ?? "E-Cash" : paymentMethod === "CARD" ? "Visa / Mastercard" : "Mobile Money";
   const activeIsMtn = activeRequest?.paymentMethod === "ECASH" && activeRequest.cryptoName?.includes("MTN Mobile Money");
@@ -276,13 +283,17 @@ export default function RechargePanel({ userId, rate, minimumAmount }: { userId:
     <section className="deposit-method-card crypto-method-card">
       <header className="deposit-method-heading"><span className="deposit-method-icon" aria-hidden="true">₿</span><div><h3>CRYPTOCURRENCY</h3><p>Choose from Tether, Tron, Bitcoin, Ethereum, or Binance Pay</p></div></header>
       <div className="deposit-wallet-options">
-        {CRYPTO_OPTIONS.map((opt) => (
+        {CRYPTO_OPTIONS.map((opt) => {
+          const wallet = walletForCryptoOption(opt);
+          const logo = walletLogo(wallet);
+          return (
           <button key={opt.key} type="button" className="deposit-wallet-option" onClick={() => choosePaymentMethod("CRYPTO", opt.key)}>
-            <span className="deposit-wallet-symbol">{opt.icon}</span>
+            {logo ? <img src={logo} alt={opt.name + ' logo'} className="deposit-wallet-logo" loading="lazy" /> : <span className="deposit-wallet-symbol">{opt.icon}</span>}
             <span className="deposit-wallet-name"><strong>{opt.name}</strong><small>{opt.network}</small></span>
-            <span className="deposit-chevron" aria-hidden="true">›</span>
+            <span className="deposit-chevron" aria-hidden="true">{">"}</span>
           </button>
-        ))}
+          );
+        })}
       </div>
       {wallets.length === 0 && <p className="deposit-method-note">Crypto deposits are not available yet. Check back after the administrator adds wallet addresses.</p>}
     </section>

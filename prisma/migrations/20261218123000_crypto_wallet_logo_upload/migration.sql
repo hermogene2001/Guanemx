@@ -1,0 +1,3 @@
+ALTER TABLE "crypto_wallets"
+ADD COLUMN IF NOT EXISTS "logoData" BYTEA,
+ADD COLUMN IF NOT EXISTS "logoContentType" VARCHAR(32);

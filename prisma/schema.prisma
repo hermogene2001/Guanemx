@@ -398,14 +398,16 @@ model PlatformSetting {
 }
 
 model CryptoWallet {
-  id        String   @id
-  name      String   @db.VarChar(40)
-  network   String   @db.VarChar(60)
-  address   String   @db.VarChar(200)
-  logoUrl   String?  @db.VarChar(500)
-  enabled   Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime
+  id               String   @id
+  name             String   @db.VarChar(40)
+  network          String   @db.VarChar(60)
+  address          String   @db.VarChar(200)
+  logoUrl          String?  @db.VarChar(500)
+  logoData         Bytes?
+  logoContentType  String?  @db.VarChar(32)
+  enabled          Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime
 
   @@index([enabled, name])
   @@map("crypto_wallets")

@@ -4,14 +4,18 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { recordAudit } from "@/lib/finance";
 import { prisma } from "@/lib/prisma";
+import { decodeRobotImage } from "@/lib/robot-image";
 
 const walletSchema = z.object({
   name: z.string().trim().min(2).max(40),
   network: z.string().trim().min(2).max(60),
   address: z.string().trim().min(8).max(200),
   logoUrl: z.string().trim().url().max(500).optional().or(z.literal("")),
+  logoData: z.string().max(2800000).optional(),
+  logoContentType: z.enum(["image/jpeg", "image/png", "image/webp"]).optional(),
+  removeLogo: z.boolean().optional(),
   enabled: z.boolean(),
-});
+}).refine((v) => Boolean(v.logoData) === Boolean(v.logoContentType), { message: "A logo image and its content type must be provided together." });
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -35,13 +39,37 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
   const { id } = await params;
   try {
-    const wallet = await prisma.cryptoWallet.update({ where: { id }, data: { ...parsed.data, logoUrl: parsed.data.logoUrl || null } });
+    let decodedLogo: Uint8Array<ArrayBuffer> | undefined;
+    if (parsed.data.logoData && parsed.data.logoContentType) {
+      try { decodedLogo = decodeRobotImage(parsed.data.logoData, parsed.data.logoContentType); } catch (e) {
+        return NextResponse.json({ error: e instanceof Error ? e.message : "Logo image is invalid." }, { status: 400 });
+      }
+    }
+    const data: Prisma.CryptoWalletUpdateInput = {
+      name: parsed.data.name,
+      network: parsed.data.network,
+      address: parsed.data.address,
+      logoUrl: parsed.data.logoUrl || null,
+      enabled: parsed.data.enabled,
+    };
+    if (decodedLogo) {
+      data.logoData = decodedLogo;
+      data.logoContentType = parsed.data.logoContentType;
+    } else if (parsed.data.removeLogo) {
+      (data as unknown as { logoData: null; logoContentType: null }).logoData = null;
+      (data as unknown as { logoData: null; logoContentType: null }).logoContentType = null;
+    }
+    const wallet = await prisma.cryptoWallet.update({
+      where: { id },
+      data,
+      select: { id: true, name: true, network: true, address: true, logoUrl: true, logoContentType: true, enabled: true, updatedAt: true, createdAt: true },
+    });
     await recordAudit(prisma, request, admin.id, "crypto_wallet.updated", "CryptoWallet", id, {
       name: wallet.name,
       network: wallet.network,
       enabled: wallet.enabled,
     });
-    return NextResponse.json({ wallet });
+    return NextResponse.json({ wallet: { ...wallet, logoImageUrl: wallet.logoContentType ? `/api/crypto-wallets/${encodeURIComponent(wallet.id)}/logo?v=${wallet.updatedAt.getTime()}` : null } });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
       return NextResponse.json({ error: "Crypto wallet was not found." }, { status: 404 });

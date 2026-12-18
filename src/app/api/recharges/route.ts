@@ -29,17 +29,17 @@ export async function GET() {
       instructionsSender: { select: { name: true, role: true } }, transaction: { select: { reference: true } },
     },
   });
-  let cryptoWallets: Array<{ id: string; name: string; network: string; address: string; logoUrl: string | null }> = [];
+  let cryptoWallets: Array<{ id: string; name: string; network: string; address: string; logoUrl: string | null; logoContentType: string | null; updatedAt: Date }> = [];
   try {
     cryptoWallets = await prisma.cryptoWallet.findMany({
       where: { enabled: true },
       orderBy: [{ name: "asc" }, { network: "asc" }],
-      select: { id: true, name: true, network: true, address: true, logoUrl: true },
+      select: { id: true, name: true, network: true, address: true, logoUrl: true, logoContentType: true, updatedAt: true },
     });
   } catch {
     cryptoWallets = [];
   }
-  return NextResponse.json({ cryptoWallets, recharges: recharges.map((item) => ({
+  return NextResponse.json({ cryptoWallets: cryptoWallets.map((w) => ({ id: w.id, name: w.name, network: w.network, address: w.address, logoUrl: w.logoUrl, logoImageUrl: w.logoContentType ? `/api/crypto-wallets/${encodeURIComponent(w.id)}/logo?v=${w.updatedAt.getTime()}` : null })), recharges: recharges.map((item) => ({
     id: item.id, amount: item.amount.toFixed(0), currency: item.currency, status: item.status,
     paymentMethod: item.paymentMethod, cryptoName: item.cryptoName, cryptoNetwork: item.cryptoNetwork, cryptoAddress: item.cryptoAddress,
     createdAt: item.createdAt.toISOString(), reviewedAt: item.reviewedAt?.toISOString() ?? null,
