@@ -46,17 +46,17 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
       let bonusText = "0.00";
       const { referralBonusPercent: bonusPercent } = await getPlatformSettings(tx);
-      // Invited clients receive a referral bonus on their confirmed deposits.
+      // The inviter receives a referral bonus when an invited client's deposit is confirmed.
       if (recharge.user.invitedById && bonusPercent.gt(0)) {
         const bonus = amount.mul(bonusPercent).div(100).toDecimalPlaces(2, Prisma.Decimal.ROUND_DOWN);
         if (bonus.gt(0)) {
-          const bonusWallet = await tx.wallet.upsert({ where: { userId: recharge.user.id }, create: { userId: recharge.user.id, currency: CURRENCY }, update: {} });
+          const bonusWallet = await tx.wallet.upsert({ where: { userId: recharge.user.invitedById }, create: { userId: recharge.user.invitedById, currency: CURRENCY }, update: {} });
           const bonusBefore = bonusWallet.availableBalance;
           const bonusAfter = bonusBefore.add(bonus);
           await tx.wallet.update({ where: { id: bonusWallet.id }, data: { availableBalance: bonusAfter } });
           const bonusTransaction = await tx.transaction.create({ data: {
-            userId: recharge.user.id, type: "REFERRAL_BONUS", status: "COMPLETED", amount: bonus, currency: CURRENCY,
-            reference: newReference("REF"), description: `Invitation deposit bonus (${bonusPercent.toFixed(2)}%)`,
+            userId: recharge.user.invitedById, type: "REFERRAL_BONUS", status: "COMPLETED", amount: bonus, currency: CURRENCY,
+            reference: newReference("REF"), description: `Invitation deposit bonus from invited client (${bonusPercent.toFixed(2)}%)`,
           } });
           await tx.walletLedger.create({ data: {
             walletId: bonusWallet.id, transactionId: bonusTransaction.id, entryType: "REFERRAL_BONUS", balanceType: "MAIN",
@@ -65,7 +65,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
           bonusText = bonus.toFixed(2);
         }
       }
-      await recordAudit(tx, request, reviewer.id, "recharge.confirmed", "RechargeRequest", id, { amount: amount.toFixed(2), referralBonus: bonusText, referralBonusPercent: bonusPercent.toFixed(2), referralBonusRecipientUserId: recharge.user.invitedById ? recharge.user.id : null });
+      await recordAudit(tx, request, reviewer.id, "recharge.confirmed", "RechargeRequest", id, { amount: amount.toFixed(2), referralBonus: bonusText, referralBonusPercent: bonusPercent.toFixed(2), referralBonusRecipientUserId: recharge.user.invitedById ?? null, referralDepositUserId: recharge.user.id });
       return { status: "CONFIRMED", creditedAmount: amount.toFixed(2), referralBonus: bonusText };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
     return NextResponse.json(outcome);
